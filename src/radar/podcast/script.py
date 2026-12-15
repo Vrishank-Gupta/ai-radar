@@ -34,13 +34,10 @@ SOURCE_NAMES = {
 ORDINALS = ["First", "Next", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth",
             "Eleventh", "Twelfth", "Thirteenth", "Fourteenth", "Fifteenth"]
 
-# Spoken-form fixes: acronyms read letter by letter, symbols read as words.
+# Transcript-level fixes: symbols read as words. (Acronyms and names are handled in for_voice,
+# so the transcript keeps "API" and "ChatGPT" as written.)
 SAY = [
-    (r"\bLLMs\b", "L L Ms"), (r"\bLLM\b", "L L M"), (r"\bAPIs\b", "A P Is"), (r"\bAPI\b", "A P I"),
-    (r"\bSDKs?\b", lambda m: "S D K" + ("s" if m.group(0).endswith("s") else "")),
-    (r"\bGPUs?\b", lambda m: "G P U" + ("s" if m.group(0).endswith("s") else "")),
-    (r"\bCEO\b", "C E O"), (r"\bRAG\b", "rag"), (r"\bMCP\b", "M C P"), (r"\bVLMs?\b", "vision language models"),
-    (r"\bHN\b", "H N"), (r"\bAWS\b", "A W S"), (r"\bSEC\b", "S E C"), (r"\bUI\b", "U I"),
+    (r"\bVLMs?\b", "vision language models"),
     (r"\s&\s", " and "), (r"\bvs\.?\s", "versus "), (r"\be\.g\.", "for example"), (r"\bi\.e\.", "that is"),
     (r"\$(\d+(?:\.\d+)?)\s?[Bb]\b", r"\1 billion dollars"),
     (r"\$(\d+(?:\.\d+)?)\s?[Mm]\b", r"\1 million dollars"), (r"\$(\d+(?:\.\d+)?)", r"\1 dollars"),
@@ -54,6 +51,57 @@ _MD = re.compile(r"[*_`#>\[\]|]")
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])")
 
+# Acronyms said as words, and capitalised ordinary words: never spelled out letter by letter.
+SAID_AS_WORDS = {"NASA", "NATO", "JSON", "CUDA", "GIF", "JPEG", "PNG", "LIDAR", "SIM", "OK", "ASCII", "WASM", "YAML",
+                 "TOML", "SWOT", "OKR", "OKRS", "KPI", "KPIS", "NEW", "THE", "AND", "FOR", "NOT", "YOU", "ALL", "NOW",
+                 "WHY", "HOW", "WHAT", "ARE", "CAN", "BUT", "OUR", "ITS", "WAS", "HAS", "GET", "TOP", "BIG", "ONE",
+                 "TWO", "OUT", "OFF", "USE", "NOTE", "TLDR", "FAQ", "MOE",
+                 "POSIX", "SOTA", "REST", "CRUD", "RAM", "ROM", "LAN", "WAN", "NIST", "DARPA", "UNIX", "LINUX",
+                 "OPEC", "FIFA", "ASAP", "SAML", "NAND", "DRAM", "CAPTCHA", "COVID", "UNESCO", "IKEA"}
+_CAMEL_ACRONYM = re.compile(r"(?<=[a-z])(?=[A-Z]{2,}(?:s|\d|\b))")        # ChatGPT -> Chat GPT
+_ACRONYM = re.compile(r"\b([A-Z]{2,6})(s?)(?=\b|\d)")                    # GPT, LLMs, INT4
+# Letter names as the voice should say them inside a spelled-out acronym ("A" alone reads as "uh").
+_LETTER = {"A": "eh"}
+
+# How the voice should say names it otherwise gets wrong (checked against the phonemizer).
+PRONOUNCE = [
+    (r"\bQwen", "Kwen"), (r"\barXiv\b", "archive"), (r"\bGGUF\b", "G G U F"), (r"\bMoE\b", "M O E"),
+    (r"\bLoRA\b", "Laura"), (r"\bQLoRA\b", "Q Laura"), (r"\bDALL[·-]?E\b", "Dolly"), (r"\bpgvector\b", "P G vector"),
+    (r"\bPostgres\b", "Postgress"), (r"\bPostgreSQL\b", "Postgress Q L"), (r"\bSaaS\b", "sass"), (r"\bOAuth\b", "oh auth"),
+    (r"\bRAG\b", "rag"), (r"\bNVIDIA\b", "Nvidia"), (r"\bMATH\b", "Math"), (r"\bkubectl\b", "kube control"), (r"\bnginx\b", "engine x"),
+    (r"\bGUI\b", "gooey"), (r"\bSQLite\b", "S Q Lite"), (r"\bLaTeX\b", "lay tech"), (r"\bYC\s?([WS])(\d\d)\b", r"Y C \1\2"),
+    (r"\b(\d+(?:\.\d+)?)B\b", r"\1 billion"),                 # 27B (parameters) -> 27 billion
+    (r"\b((?:19|20)\d\d)\s?[–-]\s?((?:19|20)?\d\d)\b", r"\1 to \2"),  # 2025-2026 -> "2025 to 2026"
+    (r"(?<=\d)\s?–\s?(?=\d)", " to "),                            # en dash between numbers: 0.04–0.39
+    (r"(?<=[A-Za-z0-9.])-(?=\d)", " "),                            # GPT-6, MATH-500: no "dash"
+    (r"(?<=\d)-(?=[A-Za-z])", " "),                                # 3.5-turbo
+]
+
+
+def _spell(m: re.Match[str]) -> str:
+    word, plural = m.group(1), m.group(2)
+    if word in SAID_AS_WORDS:
+        return m.group(0)
+    letters = " ".join(_LETTER.get(ch, ch) for ch in word)
+    trailing_digit = m.end() < len(m.string) and m.string[m.end()].isdigit()
+    return letters + ("'s" if plural else "") + (" " if trailing_digit else "")   # "G P U's", not "G P us"
+
+
+def for_voice(text: str) -> str:
+    """The transcript's text as the voice should read it. Applied only on the way to the voice,
+    so the transcript on the site keeps "ChatGPT" and "Qwen" as written."""
+    t = text.replace("\u2010", "-").replace("\u2011", "-")      # typographic hyphens (GPT‑6)
+    t = re.sub(r"(?<=\d)\s?[x×](?=\W|$)", " times", t)           # 10x, 5× -> "10 times"
+    t = re.sub(r"(?<![\w.])/|/(?![\w])", " ", t)                  # stray slashes ("/search", "skills/")
+    t = re.sub(r"[{}<>\[\]]", " ", t)                             # code leftovers
+    for pat, rep in PRONOUNCE:
+        t = re.sub(pat, rep, t)
+    # The voice runs an acronym into the next word ("ChatGPT see" -> "GPTsee"): split it off and
+    # spell it out, letter by letter, so every letter gets its own beat.
+    t = _CAMEL_ACRONYM.sub(" ", t)
+    t = _ACRONYM.sub(_spell, t)
+    return re.sub(r"[ \t]+", " ", t).strip()
+
 
 def speakable(text: str | None) -> str:
     if not text:
@@ -63,6 +111,7 @@ def speakable(text: str | None) -> str:
     t = re.sub(r"^(Show|Ask|Launch|Tell) HN\s*:\s*", "", t, flags=re.I)
     for pat, rep in SAY:
         t = re.sub(pat, rep, t)
+    t = re.sub(r"\s+[—–-]{1,2}\s+", "; ", t)     # spaced dashes: a real pause, not a run-on
     t = re.sub(r"\s+", " ", t)
     return re.sub(r"\s+([,.;:!?])", r"\1", t).strip()
 

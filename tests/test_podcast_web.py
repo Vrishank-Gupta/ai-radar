@@ -14,7 +14,7 @@ from radar.config import Profile, Settings
 from radar.models import Item
 from radar.podcast import list_episodes, make_episode
 from radar.podcast.id3 import build_tag, strip_existing
-from radar.podcast.script import build_script, first_sentences, model_name, speakable
+from radar.podcast.script import build_script, first_sentences, for_voice, model_name, speakable
 from radar.scoring import run_score
 
 NOW = datetime.now(UTC)
@@ -50,7 +50,7 @@ def env(tmp_path, monkeypatch):
 # ---------- spoken text ----------
 
 def test_speakable():
-    assert speakable("Show HN: An LLM API for $5M") == "An L L M A P I for 5 million dollars"
+    assert speakable("Show HN: An LLM API for $5M") == "An LLM API for 5 million dollars"   # transcript keeps acronyms
     assert speakable("see https://x.com/a now") == "see now"
     assert speakable("input/output and openai/openai-python") == "input or output and openai python"
     assert model_name("DeepSeek: DeepSeek V4") == "DeepSeek V4"
@@ -228,3 +228,15 @@ def test_publish_static_site(env, tmp_path):
     assert (out / enc.removeprefix("https://me.github.io/ai-radar/")).exists()
     assert (out / ".nojekyll").exists() and (out / "static" / "cover-1400.png").exists()
     assert prune_audio(settings, keep_days=7) == 0
+
+
+def test_voice_pronunciation():
+    v = lambda s: for_voice(speakable(s))  # noqa: E731
+    assert v("ChatGPT see") == "Chat G P T see"                       # no "GPTsee" run-on
+    assert v("the API and AWS") == "the eh P I and eh W S"              # a bare "A" would read as "uh"
+    assert v("LLMs on GPUs") == "L L M's on G P U's"
+    assert v("Qwen3.5-27B on MATH-500") == "Kwen3.5 27 billion on Math 500"
+    assert v("from 2025-2026") == "from 2025 to 2026"
+    assert v("NASA uses JSON with RAG") == "NASA uses JSON with rag"
+    assert v("GPT-6") == "G P T 6"
+    assert v("GPT‑6 is 10x faster at /search") == "G P T 6 is 10 times faster at search"

@@ -13,13 +13,15 @@ from typing import Callable, Protocol
 import numpy as np
 
 from radar.config import Profile, Settings
-from radar.podcast.script import Script, build_script
+from radar.podcast.script import Script, build_script, for_voice
 
 PAUSE_AFTER = {"intro": 1.0, "heading": 0.8, "story": 1.6, "event": 0.7, "paper": 1.2, "quick": 0.6, "outro": 0.5}
 SENTENCE_GAP = 0.32      # a breath between sentences
 PARAGRAPH_GAP = 0.75     # a beat between paragraphs
 TARGET_RMS = 0.1         # about -20 dBFS: every sentence lands at the same loudness
 _SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“‘(])")
+_CLAUSES = re.compile(r"(?<=[:;])\s+")
+CLAUSE_GAP = 0.2         # the beat after a colon or semicolon ("from the OpenAI blog: Meet Skydive")
 
 
 class SpeakerLike(Protocol):
@@ -125,9 +127,12 @@ def speak(text: str, speaker: SpeakerLike) -> np.ndarray:
         for sent in _SENTENCES.split(para.strip()):
             if not sent.strip():
                 continue
-            audio = speaker.say(sent)
-            sr = speaker.sample_rate
-            out += [_level(_trim(audio, sr), sr), np.zeros(int(sr * SENTENCE_GAP), dtype=np.float32)]
+            clauses = [c for c in _CLAUSES.split(sent.strip()) if c.strip()]
+            for k, clause in enumerate(clauses):
+                audio = speaker.say(for_voice(clause))
+                sr = speaker.sample_rate
+                gap = SENTENCE_GAP if k == len(clauses) - 1 else CLAUSE_GAP
+                out += [_level(_trim(audio, sr), sr), np.zeros(int(sr * gap), dtype=np.float32)]
     if out:
         out.pop()   # the segment's own pause follows
     return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
