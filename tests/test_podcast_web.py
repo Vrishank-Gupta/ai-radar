@@ -232,11 +232,8 @@ def test_publish_static_site(env, tmp_path):
 
 def test_voice_pronunciation():
     v = lambda s: for_voice(speakable(s))  # noqa: E731
-    assert v("ChatGPT see") == "Chat G P T see"                       # no "GPTsee" run-on
-    assert v("the API and AWS") == "the eh P I and eh W S"              # a bare "A" would read as "uh"
-    assert v("LLMs on GPUs") == "L L M's on G P U's"
-    assert v("Qwen3.5-27B on MATH-500") == "Kwen3.5 27 billion on Math 500"
+    assert v("ChatGPT see") == "Chat GPT see"                         # split off: a clear beat before "see"
+    assert v("Qwen3.5-27B on MATH-500") == "Kwen 3.5 27 billion on MATH 500"
     assert v("from 2025-2026") == "from 2025 to 2026"
-    assert v("NASA uses JSON with RAG") == "NASA uses JSON with rag"
-    assert v("GPT-6") == "G P T 6"
-    assert v("GPT‑6 is 10x faster at /search") == "G P T 6 is 10 times faster at search"
+    assert v("GPT‑6 is 10x faster at /search") == "GPT 6 is 10 times faster at search"
+    assert speakable("NASA uses JSON with RAG") == "NASA uses JSON with RAG"   # acronyms left to misaki

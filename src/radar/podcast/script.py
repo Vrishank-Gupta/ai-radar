@@ -51,40 +51,18 @@ _MD = re.compile(r"[*_`#>\[\]|]")
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])")
 
-# Acronyms said as words, and capitalised ordinary words: never spelled out letter by letter.
-SAID_AS_WORDS = {"NASA", "NATO", "JSON", "CUDA", "GIF", "JPEG", "PNG", "LIDAR", "SIM", "OK", "ASCII", "WASM", "YAML",
-                 "TOML", "SWOT", "OKR", "OKRS", "KPI", "KPIS", "NEW", "THE", "AND", "FOR", "NOT", "YOU", "ALL", "NOW",
-                 "WHY", "HOW", "WHAT", "ARE", "CAN", "BUT", "OUR", "ITS", "WAS", "HAS", "GET", "TOP", "BIG", "ONE",
-                 "TWO", "OUT", "OFF", "USE", "NOTE", "TLDR", "FAQ", "MOE",
-                 "POSIX", "SOTA", "REST", "CRUD", "RAM", "ROM", "LAN", "WAN", "NIST", "DARPA", "UNIX", "LINUX",
-                 "OPEC", "FIFA", "ASAP", "SAML", "NAND", "DRAM", "CAPTCHA", "COVID", "UNESCO", "IKEA"}
-_CAMEL_ACRONYM = re.compile(r"(?<=[a-z])(?=[A-Z]{2,}(?:s|\d|\b))")        # ChatGPT -> Chat GPT
-_ACRONYM = re.compile(r"\b([A-Z]{2,6})(s?)(?=\b|\d)")                    # GPT, LLMs, INT4
-# Letter names as the voice should say them inside a spelled-out acronym ("A" alone reads as "uh").
-_LETTER = {"A": "eh"}
-
-# How the voice should say names it otherwise gets wrong (checked against the phonemizer).
+# Text-to-phonemes is misaki (Kokoro's own G2P: dictionary + grammar-aware, handles acronyms, numbers,
+# money and years). These few rewrites run first, for the cases it still gets wrong.
+_CAMEL_ACRONYM = re.compile(r"(?<=[a-z])(?=[A-Z]{2,}(?:s|\d|\b))")        # ChatGPT -> Chat GPT (clearer beat)
 PRONOUNCE = [
-    (r"\bQwen", "Kwen"), (r"\barXiv\b", "archive"), (r"\bGGUF\b", "G G U F"), (r"\bMoE\b", "M O E"),
-    (r"\bLoRA\b", "Laura"), (r"\bQLoRA\b", "Q Laura"), (r"\bDALL[·-]?E\b", "Dolly"), (r"\bpgvector\b", "P G vector"),
-    (r"\bPostgres\b", "Postgress"), (r"\bPostgreSQL\b", "Postgress Q L"), (r"\bSaaS\b", "sass"), (r"\bOAuth\b", "oh auth"),
-    (r"\bRAG\b", "rag"), (r"\bNVIDIA\b", "Nvidia"), (r"\bMATH\b", "Math"), (r"\bkubectl\b", "kube control"), (r"\bnginx\b", "engine x"),
-    (r"\bGUI\b", "gooey"), (r"\bSQLite\b", "S Q Lite"), (r"\bLaTeX\b", "lay tech"), (r"\bYC\s?([WS])(\d\d)\b", r"Y C \1\2"),
-    (r"\b(\d+(?:\.\d+)?)B\b", r"\1 billion"),                 # 27B (parameters) -> 27 billion
+    (r"\bQwen", "Kwen "), (r"\bDALL[·-]?E\b", "Dolly"), (r"\bpgvector\b", "P G vector"),
+    (r"\bkubectl\b", "kube control"), (r"\bnginx\b", "engine x"), (r"\bLaTeX\b", "lay tech"),
+    (r"\b(\d+(?:\.\d+)?)B\b", r"\1 billion"),                  # 27B (parameters) -> 27 billion
     (r"\b((?:19|20)\d\d)\s?[–-]\s?((?:19|20)?\d\d)\b", r"\1 to \2"),  # 2025-2026 -> "2025 to 2026"
     (r"(?<=\d)\s?–\s?(?=\d)", " to "),                            # en dash between numbers: 0.04–0.39
-    (r"(?<=[A-Za-z0-9.])-(?=\d)", " "),                            # GPT-6, MATH-500: no "dash"
+    (r"(?<=[A-Za-z0-9.])-(?=\d)", " "),                            # Qwen3.5-27B, MATH-500: no "dash"
     (r"(?<=\d)-(?=[A-Za-z])", " "),                                # 3.5-turbo
 ]
-
-
-def _spell(m: re.Match[str]) -> str:
-    word, plural = m.group(1), m.group(2)
-    if word in SAID_AS_WORDS:
-        return m.group(0)
-    letters = " ".join(_LETTER.get(ch, ch) for ch in word)
-    trailing_digit = m.end() < len(m.string) and m.string[m.end()].isdigit()
-    return letters + ("'s" if plural else "") + (" " if trailing_digit else "")   # "G P U's", not "G P us"
 
 
 def for_voice(text: str) -> str:
@@ -96,10 +74,7 @@ def for_voice(text: str) -> str:
     t = re.sub(r"[{}<>\[\]]", " ", t)                             # code leftovers
     for pat, rep in PRONOUNCE:
         t = re.sub(pat, rep, t)
-    # The voice runs an acronym into the next word ("ChatGPT see" -> "GPTsee"): split it off and
-    # spell it out, letter by letter, so every letter gets its own beat.
     t = _CAMEL_ACRONYM.sub(" ", t)
-    t = _ACRONYM.sub(_spell, t)
     return re.sub(r"[ \t]+", " ", t).strip()
 
 
