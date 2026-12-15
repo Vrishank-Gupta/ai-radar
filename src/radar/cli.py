@@ -135,7 +135,7 @@ def cmd_podcast(args: argparse.Namespace) -> int:
         _prefetch_articles(conn, settings, profile, days=args.days, max_stories=args.stories)
     if args.script_only:
         print(build_script(conn, profile, days=args.days, max_stories=args.stories,
-                           story_words=settings.story_words).transcript)
+                           story_words=settings.story_words, episode_words=settings.episode_words).transcript)
         return 0
     make_episode(conn, settings, profile, days=args.days, max_stories=args.stories)
     return 0

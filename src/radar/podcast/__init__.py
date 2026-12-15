@@ -130,7 +130,8 @@ SMALL_COVER = COVER.with_name("icon-512.png")   # per-story clips: the app shows
 def make_episode(conn: sqlite3.Connection, settings: Settings, profile: Profile, *, days: float = 1,
                  max_stories: int = 10, speaker: SpeakerLike | None = None,
                  log: Callable[[str], None] = print) -> Episode:
-    script = build_script(conn, profile, days=days, max_stories=max_stories, story_words=settings.story_words)
+    script = build_script(conn, profile, days=days, max_stories=max_stories, story_words=settings.story_words,
+                          episode_words=settings.episode_words)
     log(f"script: {len(script.segments)} segments, ~{len(script.transcript.split())} words")
     if speaker is None:
         from radar.podcast.tts import Speaker, ensure_models

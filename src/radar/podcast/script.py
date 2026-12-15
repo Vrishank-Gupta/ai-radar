@@ -141,16 +141,36 @@ def lead_words(text: str | None, words: int | None) -> str:
     return body if not body or body.endswith((".", "!", "?")) else body + "."
 
 
-def story_body(conn: sqlite3.Connection | None, c: Cluster, words: int | None) -> str:
-    """What gets read for a story: the article (in full by default) if we have it, else all the feed text."""
-    short = first_sentences(c.excerpt)
-    if words == 0 or conn is None:
-        return short
+def _source_text(conn: sqlite3.Connection, c: Cluster) -> str | None:
     text = article_text(conn, c.item_id)
     if not text:
         row = conn.execute("SELECT COALESCE(content_excerpt, summary_raw) FROM items WHERE id=?",
                            (c.item_id,)).fetchone()
         text = row[0] if row else None
+    return text
+
+
+def fair_cap(lengths: list[int], budget: int) -> int | None:
+    """Largest per-story cap that keeps the total within budget (None if everything fits).
+    Short stories stay whole; only the longest ones are trimmed, all to the same length."""
+    if sum(lengths) <= budget:
+        return None
+    lo, hi = 0, max(lengths)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if sum(min(n, mid) for n in lengths) <= budget:
+            lo = mid
+        else:
+            hi = mid - 1
+    return max(lo, 150)
+
+
+def story_body(conn: sqlite3.Connection | None, c: Cluster, words: int | None) -> str:
+    """What gets read for a story: the article (in full by default) if we have it, else all the feed text."""
+    short = first_sentences(c.excerpt)
+    if words == 0 or conn is None:
+        return short
+    text = _source_text(conn, c)
     body = lead_words(text, words)
     title = speakable(c.title).lower()
     if body.lower().startswith(title[:40]):       # the page repeats its own headline
@@ -234,7 +254,8 @@ def top_stories(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, 
 
 
 def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, max_stories: int = 10,
-                 now: datetime | None = None, story_words: int | None = 0) -> Script:
+                 now: datetime | None = None, story_words: int | None = 0,
+                 episode_words: int | None = None) -> Script:
     d = select(conn, profile, now=now, max_items=60, extra_items=0, days=days)
     local = (now or datetime.now(UTC)).astimezone(ZoneInfo(profile.digest.timezone))
     stories = [c for c in d.clusters if c.category != "research"][:max_stories]
@@ -259,7 +280,14 @@ def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1,
                               f"Today: {', '.join(counts[:-1]) + ' and ' + counts[-1] if len(counts) > 1 else counts[0]}."))
     if stories:
         s.segments.append(Segment("heading", "Let's start with the top stories."))
-        s.segments += [_story(i, c, story_body(conn, c, story_words)) for i, c in enumerate(stories)]
+        words: int | None = story_words
+        if story_words != 0 and episode_words:
+            # Keep the episode short enough to voice before the cloud job's time limit.
+            lengths = [len(lead_words(_source_text(conn, c), story_words).split()) for c in stories]
+            cap = fair_cap(lengths, episode_words)
+            if cap is not None:
+                words = cap if story_words is None else min(story_words, cap)
+        s.segments += [_story(i, c, story_body(conn, c, words)) for i, c in enumerate(stories)]
     s.segments += _events_segments(d.events)
     if papers:
         s.segments.append(Segment("heading", "From the research side."))

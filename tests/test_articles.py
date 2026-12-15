@@ -123,3 +123,10 @@ def test_full_story_reads_everything():
     text = (PARA * 30).strip()
     assert lead_words(text, None).count("evaluation matters") == 30
     assert lead_words(text, 40).count("evaluation matters") < 30
+
+
+def test_fair_cap_trims_only_outliers():
+    from radar.podcast.script import fair_cap
+    assert fair_cap([1000, 2000, 3000], 10_000) is None             # fits: everything read in full
+    cap = fair_cap([1000, 2000, 20_000], 10_000)
+    assert 1000 + 2000 + cap <= 10_000 and cap > 2000               # only the 20k-word outlier is cut
