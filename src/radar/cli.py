@@ -111,6 +111,16 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _prefetch_articles(conn, settings, profile, *, days: float, max_stories: int) -> None:  # noqa: ANN001
+    """Read each top story's article page once (here, in the cloud job; never on the phone)."""
+    from radar.articles import fetch_articles
+    from radar.podcast.script import article_url, top_stories
+
+    targets = [(c.item_id, u) for c in top_stories(conn, profile, days=days, max_stories=max_stories)
+               if (u := article_url(c))]
+    print(asyncio.run(fetch_articles(conn, targets, user_agent=settings.user_agent)))
+
+
 def cmd_podcast(args: argparse.Namespace) -> int:
     from radar.podcast import make_episode
     from radar.podcast.script import build_script
@@ -118,9 +128,14 @@ def cmd_podcast(args: argparse.Namespace) -> int:
     settings, profile = load_settings(), load_profile()
     if args.voice:
         settings.tts_voice = args.voice
+    if getattr(args, "short", False):
+        settings.story_words = 0
     conn = db.connect(settings.db_path)
+    if settings.story_words:
+        _prefetch_articles(conn, settings, profile, days=args.days, max_stories=args.stories)
     if args.script_only:
-        print(build_script(conn, profile, days=args.days, max_stories=args.stories).transcript)
+        print(build_script(conn, profile, days=args.days, max_stories=args.stories,
+                           story_words=settings.story_words).transcript)
         return 0
     make_episode(conn, settings, profile, days=args.days, max_stories=args.stories)
     return 0
@@ -130,7 +145,7 @@ def cmd_daily(args: argparse.Namespace) -> int:
     """The one-liner for the scheduler: fetch, score, then make today's episode."""
     cmd_fetch(argparse.Namespace(force=False, only=None))
     cmd_score(argparse.Namespace(dry_run=False, no_llm=False, max_llm=300))
-    return cmd_podcast(argparse.Namespace(days=args.days, stories=10, voice=None, script_only=False))
+    return cmd_podcast(argparse.Namespace(days=args.days, stories=10, voice=None, script_only=False, short=False))
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
@@ -206,6 +221,8 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--stories", type=int, default=10, help="number of top stories")
     pc.add_argument("--voice", help="Kokoro voice id, e.g. af_heart, am_michael, bf_emma, bm_george")
     pc.add_argument("--script-only", action="store_true", help="print the script, don't synthesize audio")
+    pc.add_argument("--short", action="store_true",
+                    help="headline + 2 sentences per story; don't read articles (RADAR_STORY_WORDS=0 does the same)")
     pc.set_defaults(fn=cmd_podcast)
 
     dl = sub.add_parser("daily", help="fetch + score + podcast (for the scheduler)")

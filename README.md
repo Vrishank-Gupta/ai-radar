@@ -73,6 +73,8 @@ uv run radar daily                   # fetch + score + podcast in one go (for th
 
 The voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-weights model (Apache-2.0) that runs on your CPU. The model (about 350 MB) downloads once to `%LOCALAPPDATA%\ai-radar\models`. After that, nothing goes over the network and nothing costs money. Change the voice in `.env` with `RADAR_VOICE`: `af_heart` (default), `af_bella`, `am_michael`, `bf_emma`, `bm_george` or `bm_fable`. `RADAR_VOICE_SPEED=1.1` speeds it up slightly.
 
+**How long each story is.** For each top story the radar reads the opening of the actual article, about 260 words or 1.5–2 minutes (`RADAR_STORY_WORDS`; `0` or `radar podcast --short` gives headline + two sentences). Pages are fetched where the radar runs, never on your phone: about 10 a day, with the same User-Agent, robots.txt respected and one request per site every 2 seconds. Text is cached, so each page is read once. Paywalled, blocked or non-English pages, Google News links and arXiv fall back to the feed's own summary.
+
 Each episode follows this order: intro, top stories (title plus a 1–2 sentence summary and how many sources covered it), model and pricing moves (new OpenRouter models, price changes, newly trending Hugging Face models), up to 3 papers, quick hits, and an outro. Every story is a chapter that links back to its source.
 
 ### Android Auto
@@ -82,8 +84,8 @@ Android Auto only shows media apps built for it; it can't show web pages. So in 
 1. On your phone, install **AntennaPod** (free and open source, from the Play Store or F-Droid). It supports Android Auto and downloads feeds from the phone itself, so it can reach your laptop on home Wi-Fi.
 2. Keep `uv run radar serve --lan` running on the laptop (see Scheduling).
 3. In AntennaPod, choose **Add podcast → Add podcast by URL** and enter `http://<laptop-ip>:8000/podcast/stories.xml`. The Listen page shows the exact address with a Copy button.
-4. In that podcast's settings, turn on **Auto download** (Wi-Fi only) and send new episodes to the **Queue**. In the Queue, choose **Sort → Date, newest first** and tick **Keep sorted**. Today's stories play 01→13, then older unplayed stories (yesterday's 01→13, and so on).
-5. In AntennaPod settings, turn on **Continuous playback**, **Smart mark as played** and **Automatic delete**, and turn off **Keep skipped episodes**. Listened and skipped stories then leave the queue.
+4. In that podcast's settings, turn **Auto download** off (stories stream; nothing is stored on the phone) and send new episodes to the **Queue**. In the Queue, choose **Sort → Date, newest first** and tick **Keep sorted**. Today's stories play 01→13, then older unplayed stories (yesterday's 01→13, and so on).
+5. In AntennaPod settings, turn on **Prefer streaming**, allow **Mobile updates → Streaming**, turn on **Continuous playback** and **Smart mark as played**, and turn off **Keep skipped episodes**. Listened and skipped stories then leave the queue. Audio is about 32 kbps, roughly 15 MB of mobile data per hour.
 6. In the car, open AntennaPod on the Android Auto screen and press play.
 
 **The stories feed is built for the car screen.** Every story is its own short track, numbered in listening order and titled to fit a car display:

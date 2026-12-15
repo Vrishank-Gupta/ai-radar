@@ -110,6 +110,15 @@ CREATE TABLE IF NOT EXISTS llm_runs (
     cost_usd       REAL NOT NULL,
     created_at     TEXT NOT NULL
 );
+
+-- Article text for podcast stories (fetched in the cloud job; the phone only gets audio).
+CREATE TABLE IF NOT EXISTS articles (
+    item_id     INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+    url         TEXT NOT NULL,
+    fetched_at  TEXT NOT NULL,
+    status      TEXT NOT NULL,     -- ok | skipped | robots | no_text | error
+    text        TEXT
+);
 """
 
 

@@ -95,6 +95,7 @@ class Settings(BaseModel):
     models_dir: Path = Path(".")
     tts_voice: str = "af_heart"
     tts_speed: float = 1.0
+    story_words: int = 260          # words read per story (~1.7 min); 0 = headline + 2 sentences
 
     @property
     def user_agent(self) -> str:
@@ -135,4 +136,5 @@ def load_settings() -> Settings:
         models_dir=Path(os.environ.get("RADAR_MODELS_DIR") or _local_data_dir() / "models"),
         tts_voice=os.environ.get("RADAR_VOICE", "af_heart"),
         tts_speed=float(os.environ.get("RADAR_VOICE_SPEED", "1.0")),
+        story_words=int(os.environ.get("RADAR_STORY_WORDS", "260")),
     )

@@ -108,26 +108,29 @@ def synthesize(script: Script, speaker: SpeakerLike, log: Callable[[str], None] 
     return full, sr, chapters
 
 
-def _write_mp3(path: Path, audio: np.ndarray, sr: int, **tags) -> None:  # noqa: ANN003
-    """Write MP3 + ID3 via a temp file and rename, so OneDrive never syncs a half-written file."""
+def _write_mp3(path: Path, audio: np.ndarray, sr: int, *, cover: Path | None = None, **tags) -> None:  # noqa: ANN003
+    """Write MP3 + ID3 via a temp file and rename, so OneDrive never syncs a half-written file.
+    About 32 kbps VBR: plenty for one voice at 24 kHz, and light to stream on mobile data."""
     import soundfile as sf
 
     from radar.podcast.id3 import tag_file
 
     tmp = path.with_name(f".{path.name}.tmp")
-    sf.write(str(tmp), audio, sr, format="MP3")
-    cover = COVER.read_bytes() if COVER.exists() else None
+    sf.write(str(tmp), audio, sr, format="MP3", bitrate_mode="VARIABLE", compression_level=0.8)
+    cover = cover or COVER
+    cover = cover.read_bytes() if cover.exists() else None
     tag_file(tmp, cover_png=cover, artist="AI Radar", **tags)
     tmp.replace(path)
 
 
 COVER = Path(__file__).resolve().parents[1] / "web" / "static" / "cover-1400.png"
+SMALL_COVER = COVER.with_name("icon-512.png")   # per-story clips: the app shows the feed art anyway
 
 
 def make_episode(conn: sqlite3.Connection, settings: Settings, profile: Profile, *, days: float = 1,
                  max_stories: int = 10, speaker: SpeakerLike | None = None,
                  log: Callable[[str], None] = print) -> Episode:
-    script = build_script(conn, profile, days=days, max_stories=max_stories)
+    script = build_script(conn, profile, days=days, max_stories=max_stories, story_words=settings.story_words)
     log(f"script: {len(script.segments)} segments, ~{len(script.transcript.split())} words")
     if speaker is None:
         from radar.podcast.tts import Speaker, ensure_models
@@ -159,7 +162,7 @@ def make_episode(conn: sqlite3.Connection, settings: Settings, profile: Profile,
         piece = audio[ch["start_sample"]:ch["end_sample"]]
         name = f"{n:02d}.mp3"
         title = f"{n:02d} · {car_title(ch['title'])}"
-        _write_mp3(clip_dir / name, piece, sr, title=title, album=script.title, year=year,
+        _write_mp3(clip_dir / name, piece, sr, cover=SMALL_COVER, title=title, album=script.title, year=year,
                    chapters=[], total_ms=int(len(piece) / sr * 1000))
         clips.append({"n": n, "title": title, "full_title": ch["title"], "file": f"clips/{script.date}/{name}",
                       "duration_s": round(len(piece) / sr, 1), "url": ch.get("url"),

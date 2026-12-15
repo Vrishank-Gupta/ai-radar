@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
+from radar.articles import article_text, skip_reason
 from radar.config import Profile
 from radar.digest.select import Cluster, Event, select
 
@@ -122,11 +123,54 @@ def _greeting(local: datetime) -> str:
     return "Good morning" if h < 12 else "Good afternoon" if h < 17 else "Good evening"
 
 
-def _story(i: int, c: Cluster) -> Segment:
+def lead_words(text: str | None, words: int) -> str:
+    """The opening of a text, cut at the first sentence end after `words` words."""
+    out: list[str] = []
+    n = 0
+    for para in (text or "").split("\n"):
+        for sent in _SENT.split(speakable(para)):
+            if not sent or sent.count(" · ") >= 2:   # nav strips like 'Upgrading · What's new · Install'
+                continue
+            out.append(sent)
+            n += len(sent.split())
+            if n >= words:
+                break
+        if n >= words:
+            break
+    body = " ".join(out).strip()
+    return body if not body or body.endswith((".", "!", "?")) else body + "."
+
+
+def story_body(conn: sqlite3.Connection | None, c: Cluster, words: int) -> str:
+    """What gets read for a story: the article's opening if we have it, else all the feed text."""
+    short = first_sentences(c.excerpt)
+    if not words or conn is None:
+        return short
+    text = article_text(conn, c.item_id)
+    if not text:
+        row = conn.execute("SELECT COALESCE(content_excerpt, summary_raw) FROM items WHERE id=?",
+                           (c.item_id,)).fetchone()
+        text = row[0] if row else None
+    body = lead_words(text, words)
+    title = speakable(c.title).lower()
+    if body.lower().startswith(title[:40]):       # the page repeats its own headline
+        body = body[len(speakable(c.title)):].lstrip(" .:-")
+    return body if len(body) > len(short) else short
+
+
+def article_url(c: Cluster) -> str | None:
+    """Best page to read for a story: the first of its links that is an actual article."""
+    for url in [c.url, *(l.url for l in c.sources)]:
+        if url and not skip_reason(url):
+            return url
+    return None
+
+
+def _story(i: int, c: Cluster, body: str = "") -> Segment:
     srcs = list(dict.fromkeys(l.source for l in c.sources))
     lead = ORDINALS[i] if i < len(ORDINALS) else "Next"
     parts = [f"{lead}, from {source_name(srcs[0])}: {end_with_period(speakable(c.title))}"]
-    summary = first_sentences(c.excerpt)
+    summary = body or first_sentences(c.excerpt)
     if summary and summary.lower()[:40] != speakable(c.title).lower()[:40]:
         parts.append(summary)
     if c.reason and not c.reason.startswith("Rules:"):  # LLM-written reasons only; rule reasons aren't prose
@@ -183,8 +227,14 @@ def _events_segments(events: list[Event]) -> list[Segment]:
     return segs if len(segs) > 1 else []
 
 
+def top_stories(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, max_stories: int = 10,
+                now: datetime | None = None) -> list[Cluster]:
+    d = select(conn, profile, now=now, max_items=60, extra_items=0, days=days)
+    return [c for c in d.clusters if c.category != "research"][:max_stories]
+
+
 def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, max_stories: int = 10,
-                 now: datetime | None = None) -> Script:
+                 now: datetime | None = None, story_words: int = 0) -> Script:
     d = select(conn, profile, now=now, max_items=60, extra_items=0, days=days)
     local = (now or datetime.now(UTC)).astimezone(ZoneInfo(profile.digest.timezone))
     stories = [c for c in d.clusters if c.category != "research"][:max_stories]
@@ -209,7 +259,7 @@ def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1,
                               f"Today: {', '.join(counts[:-1]) + ' and ' + counts[-1] if len(counts) > 1 else counts[0]}."))
     if stories:
         s.segments.append(Segment("heading", "Let's start with the top stories."))
-        s.segments += [_story(i, c) for i, c in enumerate(stories)]
+        s.segments += [_story(i, c, story_body(conn, c, story_words)) for i, c in enumerate(stories)]
     s.segments += _events_segments(d.events)
     if papers:
         s.segments.append(Segment("heading", "From the research side."))
