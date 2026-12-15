@@ -1,0 +1,87 @@
+# Runs AI Radar in the cloud every morning and publishes the player + podcast feeds to GitHub Pages.
+# Free: GitHub Actions minutes + GitHub Pages. No laptop needed.
+name: AI Radar daily
+
+on:
+  schedule:
+    - cron: "30 0 * * *"      # 00:30 UTC = 06:00 IST. GitHub may start scheduled runs a few minutes late.
+  workflow_dispatch:           # "Run workflow" button for an on-demand episode
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ai-radar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RADAR_DB_PATH: ${{ github.workspace }}/state/radar.db
+      RADAR_DIGESTS_DIR: ${{ github.workspace }}/state/digests
+      RADAR_MODELS_DIR: ${{ github.workspace }}/models
+      RADAR_CONTACT_EMAIL: ${{ vars.RADAR_CONTACT_EMAIL }}
+      RADAR_VOICE: ${{ vars.RADAR_VOICE || 'af_heart' }}
+      RADAR_LLM: "off"          # free mode: rules-only scoring, no paid API
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      # Database + last week's audio carry over between runs (dedupe, price-change diffs, 7-day feed).
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: radar-state-${{ github.run_id }}
+          restore-keys: radar-state-
+
+      - name: Cache voice model (~350 MB, downloaded once)
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Fetch, score, make today's episode
+        run: uv run radar daily
+
+      - name: Weekly digest (Mondays)
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then uv run radar digest; fi
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site
+        run: uv run radar publish --out site --base-url "${{ steps.pages.outputs.base_url }}" --keep-days 7 --prune
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: radar-state-${{ github.run_id }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title><![CDATA[OpenAI News]]></title>
+        <description><![CDATA[The OpenAI blog]]></description>
+        <link>https://openai.com/news</link>
+        <image>
+            <url>https://openai.com/apple-icon.png</url>
+            <title>OpenAI News</title>
+            <link>https://openai.com/news</link>
+        </image>
+        <generator>OpenAI</generator>
+        <lastBuildDate>Mon, 14 Dec 2026 12:09:24 GMT</lastBuildDate>
+        <atom:link href="https://openai.com/news/rss.xml" rel="self" type="application/rss+xml"/>
+        <language><![CDATA[en-US]]></language>
+        <item>
+            <title><![CDATA[Introducing GPT‑6.3 Astra]]></title>
+            <description><![CDATA[We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work.]]></description>
+            <link>https://openai.com/index/introducing-gpt-6-3-astra</link>
+            <guid isPermaLink="true">https://openai.com/index/introducing-gpt-6-3-astra</guid>
+            <category><![CDATA[Product]]></category>
+            <pubDate>Fri, 11 Dec 2026 19:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[How Mozilla used GPT-6 Cyber to find 146 Firefox bugs]]></title>
+            <description><![CDATA[Mozilla reported finding 146 Firefox bugs in about three weeks of testing with GPT-6 Cyber. Its browser engineers assess the findings and review fixes before they reach users.]]></description>
+            <link>https://openai.com/business/customer-stories/mozilla-firefox-security</link>
+            <guid isPermaLink="true">https://openai.com/business/customer-stories/mozilla-firefox-security</guid>
+            <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[Investing in San Francisco]]></title>
+            <description><![CDATA[OpenAI is committing up to $100 million in loans to the Housing Accelerator Fund. The goal is to help stalled housing projects in San Francisco break ground.]]></description>
+            <link>https://openai.com/index/investing-in-san-francisco-housing</link>
+            <guid isPermaLink="true">https://openai.com/index/investing-in-san-francisco-housing</guid>
+            <category><![CDATA[Global Affairs]]></category>
+            <pubDate>Thu, 10 Dec 2026 15:00:00 GMT</pubDate>
+        </item>
+        </channel>
+</rss>

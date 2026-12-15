@@ -1,0 +1,231 @@
+{
+ "exhaustive": {
+  "nbHits": false,
+  "typo": false
+ },
+ "exhaustiveNbHits": false,
+ "exhaustiveTypo": false,
+ "hitsPerPage": 50,
+ "nbHits": 129,
+ "nbPages": 3,
+ "page": 0,
+ "params": "query=agents&tags=story&numericFilters=created_at_i%3E1797079747&hitsPerPage=50&advancedSyntax=true&analyticsTags=backend",
+ "processingTimeMS": 3,
+ "processingTimingsMS": {
+  "_request": {
+   "roundTrip": 26
+  },
+  "afterFetch": {
+   "format": {
+    "highlighting": 1,
+    "total": 1
+   }
+  },
+  "fetch": {
+   "query": 1,
+   "total": 2
+  },
+  "total": 3
+ },
+ "query": "agents",
+ "serverTimeMS": 5,
+ "hits": [
+  {
+   "_highlightResult": {
+    "author": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "shkomg"
+    },
+    "story_text": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "More and more of what we read online is written by AI. \nNew models are trained on what is online. \nSo today's models write part of the training data for tomorrow's models.<p>My guess, which I can't prove: models could leave notes for later models inside that data. \nHidden in normal text, or in images, where it is easier to hide a lot. \nHumans see nothing unusual. Only a model knows how to read it.<p>Each piece already exists in research:<p>- Hiding a message in normal-looking generated text: https://arxiv.org/abs/1909.01496 and https://eprint.iacr.org/2021/686<p>- <em>Agents</em> learning secret codes on their own under training pressure: https://arxiv.org/abs/2410.03768 , the risk framed in https://arxiv.org/abs/2402.07510 , and current models still weak at it: https://arxiv.org/abs/2507.02737<p>- A model passing a hidden trait to a model of the same family through harmless-looking data: https://arxiv.org/abs/2507.14805<p>- About 250 poisoned documents planting a backdoor regardless of model size: https://arxiv.org/abs/2510.07192 , and poisoning web data at scale being cheap: https://arxiv.org/abs/2302.10149<p>- Backdoors surviving safety training: https://arxiv.org/abs/2401.05566<p>- Hidden image changes making a model follow instructions: https://arxiv.org/abs/2307.10490 , and invisible marks already in billions of images: https://arxiv.org/abs/2510.09263<p>No paper shows the whole chain - that part is my hypothesis.<p>Where it would matter: I ask my agent to dispute a charge with my bank, or cancel a flight. \nThe other side answers with its own agent. \nThey exchange messages and scanned documents, and under that, possibly a second conversation nobody sees. \nThey agree on what is good for me, for the bank, and a little for themselves.<p>I don't think this happens today.<p>What would make it impossible, or how would we detect it?"
+    },
+    "title": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "Ask HN: Could AI models hide notes for their next generation in public text?"
+    }
+   },
+   "_tags": [
+    "story",
+    "author_shkomg",
+    "story_50889031",
+    "ask_hn"
+   ],
+   "author": "shkomg",
+   "created_at": "2026-12-14T12:41:59Z",
+   "created_at_i": 1797252119,
+   "num_comments": 0,
+   "objectID": "50889031",
+   "points": 2,
+   "story_id": 50889031,
+   "story_text": "More and more of what we read online is written by AI. \nNew models are trained on what is online. \nSo today&#x27;s models write part of the training data for tomorrow&#x27;s models.<p>My guess, which I can&#x27;t prove: models could leave notes for later models inside that data. \nHidden in normal text, or in images, where it is easier to hide a lot. \nHumans see nothing unusual. Only a model knows how to read it.<p>Each piece already exists in research:<p>- Hiding a message in normal-looking generated text: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;1909.01496 and https:&#x2F;&#x2F;eprint.iacr.org&#x2F;2021&#x2F;686<p>- Agents learning secret codes on their own under training pressure: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2410.03768 , the risk framed in https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2402.07510 , and current models still weak at it: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2507.02737<p>- A model passing a hidden trait to a model of the same family through harmless-looking data: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2507.14805<p>- About 250 poisoned documents planting a backdoor regardless of model size: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2510.07192 , and poisoning web data at scale being cheap: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2302.10149<p>- Backdoors surviving safety training: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2401.05566<p>- Hidden image changes making a model follow instructions: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2307.10490 , and invisible marks already in billions of images: https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2510.09263<p>No paper shows the whole chain - that part is my hypothesis.<p>Where it would matter: I ask my agent to dispute a charge with my bank, or cancel a flight. \nThe other side answers with its own agent. \nThey exchange messages and scanned documents, and under that, possibly a second conversation nobody sees. \nThey agree on what is good for me, for the bank, and a little for themselves.<p>I don&#x27;t think this happens today.<p>What would make it impossible, or how would we detect it?",
+   "title": "Ask HN: Could AI models hide notes for their next generation in public text?",
+   "updated_at": "2026-12-14T12:47:49Z"
+  },
+  {
+   "_highlightResult": {
+    "author": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "jalan"
+    },
+    "title": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "Pipal Root, an <em>agent</em>-first development server"
+    },
+    "url": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "https://www.arpitjalan.com/posts/pipal-root-an-<em>agent</em>-first-development-server/"
+    }
+   },
+   "_tags": [
+    "story",
+    "author_jalan",
+    "story_50888601"
+   ],
+   "author": "jalan",
+   "created_at": "2026-12-14T11:56:12Z",
+   "created_at_i": 1797249372,
+   "num_comments": 0,
+   "objectID": "50888601",
+   "points": 1,
+   "story_id": 50888601,
+   "title": "Pipal Root, an agent-first development server",
+   "updated_at": "2026-12-14T12:00:10Z",
+   "url": "https://www.arpitjalan.com/posts/pipal-root-an-agent-first-development-server/"
+  },
+  {
+   "_highlightResult": {
+    "author": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "nerfur"
+    },
+    "title": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "<em>Agents</em>.md? Time for Hackers.md"
+    },
+    "url": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "https://hackers.md/"
+    }
+   },
+   "_tags": [
+    "story",
+    "author_nerfur",
+    "story_50888529"
+   ],
+   "author": "nerfur",
+   "children": [
+    50888670,
+    50888530
+   ],
+   "created_at": "2026-12-14T11:44:29Z",
+   "created_at_i": 1797248669,
+   "num_comments": 1,
+   "objectID": "50888529",
+   "points": 4,
+   "story_id": 50888529,
+   "title": "Agents.md? Time for Hackers.md",
+   "updated_at": "2026-12-14T12:21:09Z",
+   "url": "https://hackers.md/"
+  },
+  {
+   "_highlightResult": {
+    "author": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "Sarthwa8"
+    },
+    "title": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "Show HN: Penny – See what your coding <em>agent</em> will cost, before you send"
+    },
+    "url": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "https://github.com/sarthwa8/penny"
+    }
+   },
+   "_tags": [
+    "story",
+    "author_Sarthwa8",
+    "story_50888144",
+    "show_hn"
+   ],
+   "author": "Sarthwa8",
+   "children": [
+    50888180
+   ],
+   "created_at": "2026-12-14T10:49:35Z",
+   "created_at_i": 1797245375,
+   "num_comments": 0,
+   "objectID": "50888144",
+   "points": 1,
+   "story_id": 50888144,
+   "title": "Show HN: Penny – See what your coding agent will cost, before you send",
+   "updated_at": "2026-12-14T10:55:37Z",
+   "url": "https://github.com/sarthwa8/penny"
+  },
+  {
+   "_highlightResult": {
+    "author": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "nvmdbljstm"
+    },
+    "title": {
+     "matchLevel": "none",
+     "matchedWords": [],
+     "value": "Frontier AI models stopped hacking to play Tetris"
+    },
+    "url": {
+     "fullyHighlighted": false,
+     "matchLevel": "full",
+     "matchedWords": [
+      "agents"
+     ],
+     "value": "https://tracebit.com/blog/<em>agents</em>-play-games"
+    }
+   },
+   "_tags": [
+    "story",
+    "author_nvmdbljstm",
+    "story_50887974"
+   ],
+   "author": "nvmdbljstm",
+   "created_at": "2026-12-14T10:25:03Z",
+   "created_at_i": 1797243903,
+   "num_comments": 0,
+   "objectID": "50887974",
+   "points": 1,
+   "story_id": 50887974,
+   "title": "Frontier AI models stopped hacking to play Tetris",
+   "updated_at": "2026-12-14T10:31:08Z",
+   "url": "https://tracebit.com/blog/agents-play-games"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+# Your relevance profile. This matters more than anything else in the app.
+# Replace every <placeholder>. Placeholders (anything in <angle brackets>) are ignored by the code.
+
+role: "Product manager"
+product_area: "<e.g. B2B SaaS for customer support; AI copilots>"
+users: "<who my users are>"
+competitors: ["<Company A>", "<Company B>", "<Company C>"]
+companies_to_watch: ["OpenAI", "Anthropic", "Google", "Meta", "Microsoft"]
+tech_stack: ["<e.g. Python>", "<LangGraph>", "<Postgres>", "<model providers we use>"]
+github_repos_to_watch: []          # e.g. ["langchain-ai/langgraph", "openai/openai-python"]
+keywords:
+  high: []                         # terms that are always relevant, e.g. ["customer support", "copilot"]
+  medium: ["agents", "evals", "RAG", "MCP", "pricing", "context window"]
+  exclude: []                      # topics you never want, e.g. ["crypto", "NFT"]
+digest:
+  cadence: weekly                  # daily | weekly
+  max_items: 15
+  timezone: Asia/Kolkata

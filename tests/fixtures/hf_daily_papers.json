@@ -1,0 +1,382 @@
+[
+ {
+  "paper": {
+   "id": "2612.15773",
+   "authors": [
+    {
+     "_id": "6b1fe0e7fb8bd2099df105bb",
+     "name": "Haohan Yuan",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fe0e7fb8bd2099df105bc",
+     "name": "Xi Niu",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fe0e7fb8bd2099df105bd",
+     "name": "Zhen Tan",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fe0e7fb8bd2099df105be",
+     "name": "Depeng Xu",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fe0e7fb8bd2099df105bf",
+     "name": "Haopeng Zhang",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-09T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-14T00:00:00.000Z",
+   "title": "DecisionScore: Exploring Decision Models for Summarization Evaluation",
+   "submittedOnDailyBy": {
+    "_id": "64313f4003d81fa4d266df1f",
+    "avatarUrl": "/avatars/65a1fbd62d121c30250f49c508d7fb30.svg",
+    "isPro": false,
+    "fullname": "YUAN HAOHAN",
+    "user": "HaohanYuan01",
+    "type": "user",
+    "name": "HaohanYuan01"
+   },
+   "summary": "Two widely used approaches to automatic summarization evaluation are pre-trained language model (PLM)-based evaluators and prompted large language model (LLM) judges. The former are efficient but often limited in flexibility, while the latter are flexible but costly. Recent decision models build on the language understanding and instruction-following capabilities of LLMs and are specifically post-trained for decision-making. They directly return answer probabilities without autoregressive generation. In this work, we introduce Decision-as-a-Judge, a new paradigm for summarization evaluation. Our framework, DecisionScore, explores decision models for faithfulness and coverage evaluation in zero-shot and fine-tuned settings. DecisionScore-ZS outperforms all baselines in overall faithfulness at an estimated API cost as low as 1/70 of G-Eval's. DecisionScore-FT provides a unified 2B local evaluator that requires only one forward pass per summary-level judgment and outperforms all local baselines in overall faithfulness and on both coverage benchmarks. On an independent benchmark featuring LLM-generated summaries, DecisionScore-FT achieves the strongest agreement with human faithfulness judgments among the evaluated methods. Our analysis further examines the roles of the underlying model and scoring mechanism, revealing how decision probabilities capture quality differences missed by generated ratings. We will release our code and fine-tuned model.",
+   "upvotes": 0,
+   "discussionId": "6b1fe0e8fb8bd2099df105c0",
+   "projectPage": "https://haohanyuan01.github.io/DecisionScore/",
+   "githubRepo": "https://github.com/HaohanYuan01/DecisionScore",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "A decision-model-based framework for summarization evaluation achieves strong faithfulness and coverage judgments with lower cost and efficient single-pass inference.",
+   "ai_keywords": [
+    "pre-trained language model (PLM)-based evaluators",
+    "prompted large language model (LLM) judges",
+    "decision models",
+    "post-trained decision-making",
+    "answer probabilities",
+    "autoregressive generation",
+    "Decision-as-a-Judge",
+    "DecisionScore",
+    "DecisionScore-ZS",
+    "DecisionScore-FT",
+    "faithfulness evaluation",
+    "coverage evaluation",
+    "zero-shot",
+    "fine-tuned",
+    "2B local evaluator",
+    "forward pass",
+    "summary-level judgment",
+    "LLM-generated summaries",
+    "human faithfulness judgments",
+    "scoring mechanism",
+    "decision probabilities",
+    "generated ratings",
+    "G-Eval"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "organization": {
+    "_id": "646e69b9cb6ea6e6b6df7c4f",
+    "name": "UNCC",
+    "fullname": "University of North Carolina at Charlotte",
+    "avatar": "https://www.gravatar.com/avatar/ebdfa8e881dbbda1e5cb40f730c5f21b?d=retro&size=100"
+   }
+  },
+  "publishedAt": "2026-12-08T19:00:00.000Z",
+  "title": "DecisionScore: Exploring Decision Models for Summarization Evaluation",
+  "summary": "Two widely used approaches to automatic summarization evaluation are pre-trained language model (PLM)-based evaluators and prompted large language model (LLM) judges. The former are efficient but often limited in flexibility, while the latter are flexible but costly. Recent decision models build on the language understanding and instruction-following capabilities of LLMs and are specifically post-trained for decision-making. They directly return answer probabilities without autoregressive generation. In this work, we introduce Decision-as-a-Judge, a new paradigm for summarization evaluation. Our framework, DecisionScore, explores decision models for faithfulness and coverage evaluation in zero-shot and fine-tuned settings. DecisionScore-ZS outperforms all baselines in overall faithfulness at an estimated API cost as low as 1/70 of G-Eval's. DecisionScore-FT provides a unified 2B local evaluator that requires only one forward pass per summary-level judgment and outperforms all local baselines in overall faithfulness and on both coverage benchmarks. On an independent benchmark featuring LLM-generated summaries, DecisionScore-FT achieves the strongest agreement with human faithfulness judgments among the evaluated methods. Our analysis further examines the roles of the underlying model and scoring mechanism, revealing how decision probabilities capture quality differences missed by generated ratings. We will release our code and fine-tuned model.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.15773.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "64313f4003d81fa4d266df1f",
+   "avatarUrl": "/avatars/65a1fbd62d121c30250f49c508d7fb30.svg",
+   "fullname": "YUAN HAOHAN",
+   "name": "HaohanYuan01",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "646e69b9cb6ea6e6b6df7c4f",
+   "name": "UNCC",
+   "fullname": "University of North Carolina at Charlotte",
+   "avatar": "https://www.gravatar.com/avatar/ebdfa8e881dbbda1e5cb40f730c5f21b?d=retro&size=100"
+  },
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.12443",
+   "authors": [
+    {
+     "_id": "6b1f80792fb0adcb368a200c",
+     "user": {
+      "_id": "6891f967a3a30f6ea5a111f6",
+      "avatarUrl": "/avatars/5476a2178e7b913fa3c0f2f53d2cae6b.svg",
+      "isPro": false,
+      "fullname": "Eason(Yichen) Guo",
+      "user": "YICHEN013",
+      "type": "user",
+      "name": "YICHEN013"
+     },
+     "name": "Yichen Guo",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-14T12:33:08.533Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a200d",
+     "user": {
+      "_id": "64b509197da6a1dca8b20bb7",
+      "avatarUrl": "/avatars/fdfc9ead2ae483be01a2bfe9f8aedbfb.svg",
+      "isPro": false,
+      "fullname": "Haowen Wang",
+      "user": "whw199833",
+      "type": "user",
+      "name": "whw199833"
+     },
+     "name": "Haowen Wang",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-14T08:45:04.871Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a200e",
+     "name": "Yixuan Zhang",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a200f",
+     "name": "Hengshen Chen",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a2010",
+     "name": "Lin William Cong",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a2011",
+     "name": "Vincent",
+     "hidden": false
+    },
+    {
+     "_id": "6b1f80792fb0adcb368a2012",
+     "name": "Bob",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-08T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-14T00:00:00.000Z",
+   "title": "ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
+   "submittedOnDailyBy": {
+    "_id": "64b509197da6a1dca8b20bb7",
+    "avatarUrl": "/avatars/fdfc9ead2ae483be01a2bfe9f8aedbfb.svg",
+    "isPro": false,
+    "fullname": "Haowen Wang",
+    "user": "whw199833",
+    "type": "user",
+    "name": "whw199833"
+   },
+   "summary": "We present ProbTraj for benchmarking and post-training probabilistic forecasters. ProbTraj-Bench pairs precisely defined events with forecast cutoffs, frozen evidence, and resolved outcomes, evaluating probability quality alongside valid-output coverage. A complementary trajectory-based method distills tool use and evidence analysis from a separate teacher corpus, then optimizes forecasts with an outcome-dominated reward. On the benchmark's 586-case market-blind development set, the final ProbTraj-SFT and ProbTraj-RL models achieve accuracies of 68.38% and 72.12%, with Brier scores of 0.2037 and 0.1453, respectively. The SFT-to-RL comparison shows a 3.74-percentage-point accuracy gain and a 28.67% relative reduction in Brier score. Together, our benchmark and post-training method provide a unified framework for developing and evaluating AI probabilistic forecasting systems.",
+   "upvotes": 2,
+   "discussionId": "6b1f80792fb0adcb368a2013",
+   "ai_summary": "ProbTraj provides a benchmark and post-training approach for probabilistic forecasters, using trajectory-based distillation and outcome-dominated reinforcement learning to improve accuracy and Brier scores.",
+   "ai_keywords": [
+    "probabilistic forecasters",
+    "post-training",
+    "ProbTraj-Bench",
+    "forecast cutoffs",
+    "frozen evidence",
+    "resolved outcomes",
+    "probability quality",
+    "valid-output coverage",
+    "trajectory-based method",
+    "tool use",
+    "evidence analysis",
+    "teacher corpus",
+    "outcome-dominated reward",
+    "ProbTraj-SFT",
+    "ProbTraj-RL",
+    "Brier scores",
+    "SFT-to-RL",
+    "AI probabilistic forecasting systems"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash"
+  },
+  "publishedAt": "2026-12-07T19:00:00.000Z",
+  "title": "ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
+  "summary": "We present ProbTraj for benchmarking and post-training probabilistic forecasters. ProbTraj-Bench pairs precisely defined events with forecast cutoffs, frozen evidence, and resolved outcomes, evaluating probability quality alongside valid-output coverage. A complementary trajectory-based method distills tool use and evidence analysis from a separate teacher corpus, then optimizes forecasts with an outcome-dominated reward. On the benchmark's 586-case market-blind development set, the final ProbTraj-SFT and ProbTraj-RL models achieve accuracies of 68.38% and 72.12%, with Brier scores of 0.2037 and 0.1453, respectively. The SFT-to-RL comparison shows a 3.74-percentage-point accuracy gain and a 28.67% relative reduction in Brier score. Together, our benchmark and post-training method provide a unified framework for developing and evaluating AI probabilistic forecasting systems.",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.12443.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "64b509197da6a1dca8b20bb7",
+   "avatarUrl": "/avatars/fdfc9ead2ae483be01a2bfe9f8aedbfb.svg",
+   "fullname": "Haowen Wang",
+   "name": "whw199833",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 2,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.16782",
+   "authors": [
+    {
+     "_id": "6b1bb79a786c7cfcca4ad64b",
+     "name": "Chinmay Talegaonkar",
+     "hidden": false
+    },
+    {
+     "_id": "6b1bb79a786c7cfcca4ad64c",
+     "name": "Roman Shapovalov",
+     "hidden": false
+    },
+    {
+     "_id": "6b1bb79a786c7cfcca4ad64d",
+     "name": "Andrea Vedaldi",
+     "hidden": false
+    },
+    {
+     "_id": "6b1bb79a786c7cfcca4ad64e",
+     "name": "Tom Monnier",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-10T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-14T00:00:00.000Z",
+   "title": "Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
+   "submittedOnDailyBy": {
+    "_id": "5f1158120c833276f61f1a84",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/1608042047613-5f1158120c833276f61f1a84.jpeg",
+    "isPro": false,
+    "fullname": "Niels Rogge",
+    "user": "nielsr",
+    "type": "user",
+    "name": "nielsr"
+   },
+   "summary": "Reconstructing a complete 3D scene from images requires recovering what is visible and inferring what is not. Feed-forward reconstructors recover visible parts but leave holes, whereas image-to-3D generators can infer missing geometry but mostly target single objects in single images. We bridge the two with Grog3D, which grounds a 3D generator in the points predicted by a feed-forward reconstructor, turning one or more unposed images into a complete, textured scene mesh. We build on voxel-based generation, introducing a point-to-voxel encoder that aggregates fine geometric details from the points in a voxel, at a cost linear in the number of voxels. We correct the generator's object-centric bias through reconstructor-aligned data preparation while training, eliminating the need for inference-time heuristics, and also improving generalizability. Trained only on synthetic data, Grog3D generalizes to real indoor and outdoor captures, achieving the best F1 on SCRREAM, ScanNet++, and Tanks & Temples in sparse multi-view reconstruction. Project page: https://chinmay0301.github.io/grog3d",
+   "upvotes": 0,
+   "discussionId": "6b1bb79a786c7cfcca4ad64f",
+   "ai_summary": "Grog3D grounds a voxel-based 3D generator in points from a feed-forward reconstructor to produce complete textured scene meshes from unposed images and generalize to real captures.",
+   "ai_keywords": [
+    "feed-forward reconstructors",
+    "image-to-3D generators",
+    "3D generator",
+    "point-to-voxel encoder",
+    "voxel-based generation",
+    "object-centric bias",
+    "reconstructor-aligned data preparation",
+    "sparse multi-view reconstruction",
+    "unposed images",
+    "textured scene mesh"
+   ],
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "organization": {
+    "_id": "6a78cbce04f58391d2d7c93b",
+    "name": "meta",
+    "fullname": "Meta",
+    "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+   }
+  },
+  "publishedAt": "2026-12-09T19:00:00.000Z",
+  "title": "Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
+  "summary": "Reconstructing a complete 3D scene from images requires recovering what is visible and inferring what is not. Feed-forward reconstructors recover visible parts but leave holes, whereas image-to-3D generators can infer missing geometry but mostly target single objects in single images. We bridge the two with Grog3D, which grounds a 3D generator in the points predicted by a feed-forward reconstructor, turning one or more unposed images into a complete, textured scene mesh. We build on voxel-based generation, introducing a point-to-voxel encoder that aggregates fine geometric details from the points in a voxel, at a cost linear in the number of voxels. We correct the generator's object-centric bias through reconstructor-aligned data preparation while training, eliminating the need for inference-time heuristics, and also improving generalizability. Trained only on synthetic data, Grog3D generalizes to real indoor and outdoor captures, achieving the best F1 on SCRREAM, ScanNet++, and Tanks & Temples in sparse multi-view reconstruction. Project page: https://chinmay0301.github.io/grog3d",
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.16782.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "5f1158120c833276f61f1a84",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/1608042047613-5f1158120c833276f61f1a84.jpeg",
+   "fullname": "Niels Rogge",
+   "name": "nielsr",
+   "type": "user",
+   "isPro": false,
+   "isHf": true,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1398,
+   "isUserFollowing": false
+  },
+  "organization": {
+   "_id": "6a78cbce04f58391d2d7c93b",
+   "name": "meta",
+   "fullname": "Meta",
+   "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+  },
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.13771",
+   "authors": [
+    {
+     "_id": "6b1fd3262fb0adcb368a236d",
+     "name": "Jonas Knupp",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fd3262fb0adcb368a236e",
+     "name": "Sohir Maskey",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fd3262fb0adcb368a236f",
+     "name": "Philipp Scholl",
+     "hidden": false
+    },
+    {
+     "_id": "6b1fd3262fb0adcb368a2370",
+     "name": "Kristian Kersting",
+     "hidden": false
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/6668c0eb29b1c8c2ccbcfbcf/lK7JJfzxG3hEjnp2yZspG.png"
+   ],
+   "publishedAt": "2026-12-03T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-14T00:00:00.000Z",
+   "title": "Async Attention",
+   "submittedOnDailyBy": {
+    "_id": "6668c0eb29b1c8c2ccbcfbcf",
+    "avatarUrl": "/avatars/74900f9e658d79aee2846c074f589b25.svg",
+    "isPro": false,
+    "fullname": "Jonas Knupp",
+    "user": "jonasknupp",
+    "type": "user",
+    "name": "jonasknupp"
+   },
+   "summary": "Long-context LLM decoding is slow and memory-intensive since layers wait for attention to read a growing KV cache that fills scarce GPU memory. We introduce asynchronous attention (async attention), which delays the use of attention outputs to later steps, taking attention off the critical path. During decode, async attention can run in parallel with subsequent layers, be batched across adjacent tokens to share KV-cache reads, or run as sparse attention/retrieval on CPU over an offloaded KV cache / vector database, hiding its latency while keeping GPU memory usage constant. Prefill and sequence-parallel training are not sped up. We run controlled ablations at a scale of ~12B-parameter MoEs and ~3.5T training tokens. Average accuracy drops by 0.3 percentage points. In exchange, across context lengths of 128k-10M, async attention reduces the attention decode latency by 1.9-4.9x (dense on GPU), 3.3-7.5x (sparse on GPU), and at least 52-124x (sparse on CPU).",
+   "upvotes": 0,
+   "discussionId": "6b1fd3272fb0adcb368a2371"
+  },
+  "publishedAt": "2026-12-02T19:00:00.000Z",
+  "title": "Async Attention",
+  "summary": "Long-context LLM decoding is slow and memory-intensive since layers wait for attention to read a growing KV cache that fills scarce GPU memory. We introduce asynchronous attention (async attention), which delays the use of attention outputs to later steps, taking attention off the critical path. During decode, async attention can run in parallel with subsequent layers, be batched across adjacent tokens to share KV-cache reads, or run as sparse attention/retrieval on CPU over an offloaded KV cache / vector database, hiding its latency while keeping GPU memory usage constant. Prefill and sequence-parallel training are not sped up. We run controlled ablations at a scale of ~12B-parameter MoEs and ~3.5T training tokens. Average accuracy drops by 0.3 percentage points. In exchange, across context lengths of 128k-10M, async attention reduces the attention decode latency by 1.9-4.9x (dense on GPU), 3.3-7.5x (sparse on GPU), and at least 52-124x (sparse on CPU).",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/6668c0eb29b1c8c2ccbcfbcf/lK7JJfzxG3hEjnp2yZspG.png"
+  ],
+  "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.13771.png",
+  "numComments": 1,
+  "submittedBy": {
+   "_id": "6668c0eb29b1c8c2ccbcfbcf",
+   "avatarUrl": "/avatars/74900f9e658d79aee2846c074f589b25.svg",
+   "fullname": "Jonas Knupp",
+   "name": "jonasknupp",
+   "type": "user",
+   "isPro": false,
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "isUserFollowing": false
+  },
+  "isAuthorParticipating": false
+ }
+]

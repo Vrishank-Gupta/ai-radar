@@ -1,0 +1,222 @@
+"""Turn the day's radar into a spoken script (free: template-based, no LLM).
+
+The script is a list of segments. Each segment carries the text to speak and, for stories,
+the source URL so the episode's chapter list links back to provenance."""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
+from radar.config import Profile
+from radar.digest.select import Cluster, Event, select
+
+SOURCE_NAMES = {
+    "hn_algolia": "Hacker News", "hn_top": "the Hacker News front page", "arxiv": "arXiv",
+    "hf_daily_papers": "Hugging Face Papers", "google_news": "Google News", "openai_news": "the OpenAI blog",
+    "deepmind_blog": "the DeepMind blog", "google_ai_blog": "the Google AI blog", "hf_blog": "the Hugging Face blog",
+    "msr_blog": "Microsoft Research", "nvidia_blog": "the NVIDIA blog", "aws_ml_blog": "the AWS machine learning blog",
+    "meta_engineering_ml": "Meta Engineering", "simon_willison": "Simon Willison", "latent_space": "Latent Space",
+    "one_useful_thing": "One Useful Thing", "import_ai": "Import AI", "lennys": "Lenny's Newsletter",
+    "product_compass": "The Product Compass", "github_releases": "GitHub releases",
+    "yt_openai": "OpenAI's YouTube channel", "yt_anthropic": "Anthropic's YouTube channel",
+    "yt_google_deepmind": "Google DeepMind's YouTube channel",
+}
+
+ORDINALS = ["First", "Next", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth",
+            "Eleventh", "Twelfth", "Thirteenth", "Fourteenth", "Fifteenth"]
+
+# Spoken-form fixes: acronyms read letter by letter, symbols read as words.
+SAY = [
+    (r"\bLLMs\b", "L L Ms"), (r"\bLLM\b", "L L M"), (r"\bAPIs\b", "A P Is"), (r"\bAPI\b", "A P I"),
+    (r"\bSDKs?\b", lambda m: "S D K" + ("s" if m.group(0).endswith("s") else "")),
+    (r"\bGPUs?\b", lambda m: "G P U" + ("s" if m.group(0).endswith("s") else "")),
+    (r"\bCEO\b", "C E O"), (r"\bRAG\b", "rag"), (r"\bMCP\b", "M C P"), (r"\bVLMs?\b", "vision language models"),
+    (r"\bHN\b", "H N"), (r"\bAWS\b", "A W S"), (r"\bSEC\b", "S E C"), (r"\bUI\b", "U I"),
+    (r"\s&\s", " and "), (r"\bvs\.?\s", "versus "), (r"\be\.g\.", "for example"), (r"\bi\.e\.", "that is"),
+    (r"\$(\d+(?:\.\d+)?)\s?[Bb]\b", r"\1 billion dollars"),
+    (r"\$(\d+(?:\.\d+)?)\s?[Mm]\b", r"\1 million dollars"), (r"\$(\d+(?:\.\d+)?)", r"\1 dollars"),
+    (r"(\d)%", r"\1 percent"), (r"\bv(\d)", r"version \1"), (r"~\s?", "about "),
+    (r"\b([A-Za-z][\w.-]*)/([A-Za-z][\w.-]*)",                # owner/repo -> repo (not "input/output")
+     lambda m: m.group(2).replace("-", " ") if re.search(r"[-_.\d]", m.group(0)) else m.group(0).replace("/", " or ")),
+    (r"\(\s*\)", ""), (r"^At a glance\s+", ""),
+]
+_URL = re.compile(r"https?://\S+")
+_MD = re.compile(r"[*_`#>\[\]|]")
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
+_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])")
+
+
+def speakable(text: str | None) -> str:
+    if not text:
+        return ""
+    t = _URL.sub("", text)
+    t = _EMOJI.sub("", _MD.sub("", t))
+    t = re.sub(r"^(Show|Ask|Launch|Tell) HN\s*:\s*", "", t, flags=re.I)
+    for pat, rep in SAY:
+        t = re.sub(pat, rep, t)
+    t = re.sub(r"\s+", " ", t)
+    return re.sub(r"\s+([,.;:!?])", r"\1", t).strip()
+
+
+def first_sentences(text: str | None, n: int = 2, max_chars: int = 320) -> str:
+    t = speakable(text)
+    if not t:
+        return ""
+    out = ""
+    for s in _SENT.split(t)[:n]:
+        if out and len(out) + len(s) > max_chars:
+            break
+        out = f"{out} {s}".strip()
+    if len(out) > max_chars:
+        out = out[:max_chars].rsplit(" ", 1)[0] + "."
+    return out if out.endswith((".", "!", "?")) else out + "."
+
+
+def end_with_period(s: str) -> str:
+    s = s.strip()
+    return s if not s or s.endswith((".", "!", "?")) else s + "."
+
+
+def model_name(name: str) -> str:
+    """OpenRouter names look like 'DeepSeek: DeepSeek V4 Pro'; say just the model."""
+    return name.split(": ", 1)[1] if ": " in name else name
+
+
+def source_name(source_id: str) -> str:
+    return SOURCE_NAMES.get(source_id, source_id.replace("_", " "))
+
+
+@dataclass
+class Segment:
+    kind: str                  # intro | heading | story | event | paper | quick | outro
+    text: str
+    title: str = ""
+    url: str | None = None
+    item_id: int | None = None
+
+
+@dataclass
+class Script:
+    date: str
+    title: str
+    segments: list[Segment] = field(default_factory=list)
+
+    @property
+    def transcript(self) -> str:
+        return "\n\n".join(s.text for s in self.segments)
+
+    def to_dict(self) -> dict:
+        return {"date": self.date, "title": self.title, "segments": [asdict(s) for s in self.segments]}
+
+
+def _greeting(local: datetime) -> str:
+    h = local.hour
+    return "Good morning" if h < 12 else "Good afternoon" if h < 17 else "Good evening"
+
+
+def _story(i: int, c: Cluster) -> Segment:
+    srcs = list(dict.fromkeys(l.source for l in c.sources))
+    lead = ORDINALS[i] if i < len(ORDINALS) else "Next"
+    parts = [f"{lead}, from {source_name(srcs[0])}: {end_with_period(speakable(c.title))}"]
+    summary = first_sentences(c.excerpt)
+    if summary and summary.lower()[:40] != speakable(c.title).lower()[:40]:
+        parts.append(summary)
+    if c.reason and not c.reason.startswith("Rules:"):  # LLM-written reasons only; rule reasons aren't prose
+        parts.append(f"Why it matters to you: {end_with_period(speakable(c.reason))}")
+    if len(srcs) > 1:
+        parts.append(f"This was covered by {len(srcs)} sources.")
+    return Segment("story", " ".join(parts), title=c.title, url=c.url, item_id=c.item_id)
+
+
+def _price_phrase(per_m: float | None) -> str:
+    if per_m is None:
+        return ""
+    if per_m == 0:
+        return "free"
+    return f"{per_m:.2f} dollars".replace(".00 dollars", " dollars") + " per million input tokens"
+
+
+def _events_segments(events: list[Event]) -> list[Segment]:
+    if not events:
+        return []
+    new = [e for e in events if e.kind == "new_model"]
+    prices = [e for e in events if e.kind == "price_change"]
+    trending = [e for e in events if e.kind == "entered_trending"]
+    removed = [e for e in events if e.kind == "removed_model"]
+    segs = [Segment("heading", "Now, model and pricing moves.")]
+    if new:
+        names = []
+        for e in new[:6]:
+            n = speakable(model_name(e.data.get("name") or e.key))
+            p = _price_phrase(e.data.get("prompt_per_m"))
+            names.append(f"{n}{', at ' + p if p else ''}")
+        more = f", and {len(new) - 6} more" if len(new) > 6 else ""
+        segs.append(Segment("event", f"{len(new)} new model{'s' if len(new) > 1 else ''} appeared on OpenRouter: "
+                            + "; ".join(names) + more + ".", title="New models on OpenRouter",
+                            url="https://openrouter.ai/models"))
+    for e in prices[:4]:
+        changes = []
+        for k in ("prompt", "completion"):
+            v = e.data.get(k)
+            if isinstance(v, dict) and v.get("old_per_m") is not None and v.get("new_per_m") is not None:
+                direction = "dropped" if v["new_per_m"] < v["old_per_m"] else "rose"
+                label = "input" if k == "prompt" else "output"
+                changes.append(f"{label} price {direction} from {v['old_per_m']:.2f} to {v['new_per_m']:.2f} dollars per million tokens")
+        if changes:
+            segs.append(Segment("event", f"{speakable(model_name(e.data.get('name') or e.key))}: " + ", and ".join(changes) + ".",
+                                title=f"Price change: {e.data.get('name') or e.key}", url=e.url))
+    if trending:
+        names = [speakable(e.key.split("/")[-1].replace("-", " ")) for e in trending[:5]]
+        segs.append(Segment("event", "Newly trending on Hugging Face: " + "; ".join(names) + ".",
+                            title="New on Hugging Face trending", url="https://huggingface.co/models?sort=trending"))
+    if removed:
+        segs.append(Segment("event", f"And {len(removed)} model{'s were' if len(removed) > 1 else ' was'} removed from OpenRouter.",
+                            title="Removed from OpenRouter", url="https://openrouter.ai/models"))
+    return segs if len(segs) > 1 else []
+
+
+def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, max_stories: int = 10,
+                 now: datetime | None = None) -> Script:
+    d = select(conn, profile, now=now, max_items=60, extra_items=0, days=days)
+    local = (now or datetime.now(UTC)).astimezone(ZoneInfo(profile.digest.timezone))
+    stories = [c for c in d.clusters if c.category != "research"][:max_stories]
+    papers = [c for c in d.clusters if c.category == "research"][:3]
+    quick = [c for c in d.clusters if c.category != "research"][max_stories:max_stories + 6]
+    day = local.strftime("%A, %B ") + str(local.day)
+    title = f"AI Radar · {local:%a} {local.day} {local:%b}"  # short: fits a car display
+    s = Script(date=local.date().isoformat(), title=title)
+
+    if not (stories or papers or d.events):
+        s.segments.append(Segment("intro", f"{_greeting(local)}. This is your AI Radar for {day}. "
+                                  "There's nothing new above your relevance bar today. Drive safe."))
+        return s
+
+    counts = [f"{len(stories)} stor{'ies' if len(stories) != 1 else 'y'}"]
+    if d.events:
+        counts.append(f"{len(d.events)} model and pricing change{'s' if len(d.events) != 1 else ''}")
+    if papers:
+        counts.append(f"{len(papers)} research paper{'s' if len(papers) != 1 else ''}")
+    window = "the last day" if days <= 1 else f"the last {int(days)} days"
+    s.segments.append(Segment("intro", f"{_greeting(local)}. This is your AI Radar for {day}, covering {window}. "
+                              f"Today: {', '.join(counts[:-1]) + ' and ' + counts[-1] if len(counts) > 1 else counts[0]}."))
+    if stories:
+        s.segments.append(Segment("heading", "Let's start with the top stories."))
+        s.segments += [_story(i, c) for i, c in enumerate(stories)]
+    s.segments += _events_segments(d.events)
+    if papers:
+        s.segments.append(Segment("heading", "From the research side."))
+        for c in papers:
+            s.segments.append(Segment("paper", f"{end_with_period(speakable(c.title))} {first_sentences(c.excerpt, 2, 260)}",
+                                      title=c.title, url=c.url, item_id=c.item_id))
+    if quick:
+        s.segments.append(Segment("heading", "A few quick hits."))
+        for c in quick:
+            s.segments.append(Segment("quick", end_with_period(speakable(c.title)), title=c.title, url=c.url,
+                                      item_id=c.item_id))
+    s.segments.append(Segment("outro", "That's your radar. Every story has a link in the app if you want to dig in later. "
+                              "Drive safe, and talk tomorrow."))
+    return s

@@ -1,0 +1,22 @@
+{% set label = "Refresh" if name == "refresh" else "Make today's episode" %}
+{% if job and job.running %}
+<div class="job running" hx-get="/jobs/{{ name }}" hx-trigger="every 2s" hx-swap="outerHTML">
+  <span class="spinner" aria-hidden="true"></span>
+  <span class="job-msg">{{ (job.log or ["Working…"])[-1] }}</span>
+</div>
+{% else %}
+<div class="job">
+  {% if job and job.error %}<span class="job-msg err" title="{{ job.error }}">Failed: {{ job.error[:80] }}</span>{% endif %}
+  <form hx-post="/jobs/{{ name }}" hx-target="closest .job" hx-swap="outerHTML">
+    {% if name == "episode" %}
+    <select name="days" aria-label="Episode covers">
+      <option value="1">Last day</option><option value="3">Last 3 days</option><option value="7">Last week</option>
+    </select>
+    {% endif %}
+    <button class="btn {{ 'primary' if name == 'episode' else 'ghost' }}">
+      {% if name == "refresh" %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>{% endif %}
+      {{ label }}
+    </button>
+  </form>
+</div>
+{% endif %}

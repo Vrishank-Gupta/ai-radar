@@ -1,0 +1,10 @@
+<section id="feed-list" class="feed">
+  {% for c in cards %}
+    {% include "_card.html" %}
+  {% else %}
+    <div class="empty">
+      <p><strong>Nothing here yet.</strong></p>
+      <p>Try a wider time window, or tap <em>Refresh</em> to fetch the latest news.</p>
+    </div>
+  {% endfor %}
+</section>

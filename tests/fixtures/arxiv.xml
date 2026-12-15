@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/uvXXprd0ztIWmaFsCFJWLyLZrsc</id>
+  <title>arXiv Query: search_query=cat:cs.CL OR cat:cs.AI OR cat:cs.LG&amp;id_list=&amp;start=0&amp;max_results=100</title>
+  <updated>2026-12-14T12:49:28Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=cat:cs.CL+OR+(cat:cs.AI+OR+cat:cs.LG)&amp;start=0&amp;max_results=100&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>100</opensearch:itemsPerPage>
+  <opensearch:totalResults>500266</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.19037v1</id>
+    <title>SCHetch: Benchmarking VLMs for Verifiable PCB Schematic Reconstruction from Images</title>
+    <updated>2026-12-11T18:59:57Z</updated>
+    <link href="https://arxiv.org/abs/2612.19037v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.19037v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Vision-language models (VLMs) have made promising progress in visual understanding, but it remains under-explored how well they can understand complex visual artifacts and construct practical engineering designs. We introduce SCHetch, a benchmark for verifiable printed circuit board (PCB) schematic reconstruction from images, which comprises 2171 samples from real hardware designs. Reconstructing PCB schematic artifacts from images requires several capabilities together. The model must first recognize the hundreds of visual elements in the reference image, including circuit symbols, net labels and wiring connections, then reason about the relationships between these elements, before generating the structured Python code that produces native KiCad schematic designs to complete an end-to-end engineering workflow. We evaluate 13 representative VLMs on SCHetch in terms of symbol retrieval, electrical rule compliance, layout overlap, and netlist accuracy. Our results show that even the strongest models struggle to reproduce circuit connectivity faithfully. The best model, GPT-6-Astra, achieves a mean netlist Jaccard of only 51.9% for retrieval-mode reconstruction. We find that the errors exist at several steps in the reconstruction pipeline. These findings highlight how complex engineering tasks require a composition of VLM capabilities and provide a challenging end-to-end test of capabilities.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-11T18:59:57Z</published>
+    <arxiv:comment>19 pages, 13 figures, including supplementary material</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Qinpei Luo</name>
+    </author>
+    <author>
+      <name>Ruichun Ma</name>
+    </author>
+    <author>
+      <name>Xinyu Zhang</name>
+    </author>
+    <author>
+      <name>Lili Qiu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.19034v1</id>
+    <title>PLAMI: Efficient Robot Agents for Long-Horizon Manipulation</title>
+    <updated>2026-12-11T18:59:41Z</updated>
+    <link href="https://arxiv.org/abs/2612.19034v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.19034v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Vision-language-action models (VLAs) provide efficient action execution but remain limited in long-horizon reasoning and failure recovery. General-purpose agents offer complementary reasoning and adaptation capabilities, yet direct robot control incurs substantial inference overhead. Combining these approaches requires an effective interface for coordinating execution, feedback, and recovery. We introduce PLAMI, an agentic framework that PLAns, Monitors, and Intervenes with a frozen VLA policy. It delegates subtasks to the policy and constructs structured execution reports and compact visual summaries to assess progress and diagnose failures. When execution fails, the agent decides whether to retry the policy or make targeted corrections through direct control. This enables our approach to exploit efficient learned motor skills while selectively engaging more costly agent-driven manipulation. All decisions rely solely on robot-accessible information, without privileged environment state or task success signals. We evaluate PLAMI on RoboCasa365, RoboVoLo, and a real UR5 robot. Our approach achieves state-of-the-art performance, with particularly strong gains on long-horizon tasks. On RoboCasa365, PLAMI improves task success by 16.7 points while reducing inference cost by a factor of 3.6 compared with an agent using basic observation and control tools. Extensive ablations demonstrate the benefits of execution feedback for monitoring and selective intervention.</summary>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-11T18:59:41Z</published>
+    <arxiv:comment>Project page: https://www.di.ens.fr/willow/research/plami/</arxiv:comment>
+    <arxiv:primary_category term="cs.RO"/>
+    <author>
+      <name>Sara Pieri</name>
+    </author>
+    <author>
+      <name>Paul Pacaud</name>
+    </author>
+    <author>
+      <name>Josef Sivic</name>
+    </author>
+    <author>
+      <name>Shizhe Chen</name>
+    </author>
+    <author>
+      <name>Cordelia Schmid</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.19031v1</id>
+    <title>Beyond Compliance: Norm Internalisation in Multi-Agent Systems</title>
+    <updated>2026-12-11T18:59:07Z</updated>
+    <link href="https://arxiv.org/abs/2612.19031v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.19031v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Social norms in multi-agent systems specify expected behaviours, and sanctions promote compliance with them. However, compliance under enforcement does not imply internalisation. A norm is internalised when agents continue to follow it after enforcement stops. We ask whether, and under what sanctioning regimes, learning agents can internalise a norm. We compare centralised individual sanctions, centralised group sanctions, decentralised peer sanctions, and their hybrids. Hybrid enforcement improves compliance when central monitoring is limited. However, when agents continue learning without sanctions, no regime sustains its enforcement-phase compliance. To close this internalisation gap, we introduce a self-sanction critic that learns the sanctions associated with an agent's actions and applies the predicted cost internally once external enforcement is withdrawn. The critic internalised the norm under individual, peer and hybrid sanctions.</summary>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-11T18:59:07Z</published>
+    <arxiv:comment>Accepted at AAAI-27</arxiv:comment>
+    <arxiv:primary_category term="cs.MA"/>
+    <author>
+      <name>Yining Yuan</name>
+    </author>
+    <author>
+      <name>Weiru Liu</name>
+    </author>
+    <author>
+      <name>Nirav Ajmeri</name>
+    </author>
+  </entry>
+  </feed>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block header_actions %}
+  <div id="job-refresh" class="job-slot">{% with name="refresh", job=refresh %}{% include "_job.html" %}{% endwith %}</div>
+{% endblock %}
+{% block content %}
+{% if latest_episode %}
+<a class="episode-banner" href="/listen">
+  <span class="play-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+  <span class="eb-text"><strong>{{ latest_episode.title }}</strong><small>{{ latest_episode.duration_s|duration }} · tap to listen</small></span>
+</a>
+{% endif %}
+
+<form class="filters" action="/" method="get" hx-get="/" hx-target="#feed-list" hx-select="#feed-list"
+      hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, search, keyup changed delay:400ms from:input[name=q]">
+  <div class="row">
+    <div class="seg" role="radiogroup" aria-label="Time window">
+      {% for d, label in [(1, "Today"), (3, "3 days"), (7, "Week"), (30, "Month")] %}
+      <label><input type="radio" name="days" value="{{ d }}" {{ 'checked' if days == d }}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="seg small" role="radiogroup" aria-label="View">
+      {% for v, label in [("all", "All"), ("unread", "Unread"), ("starred", "★")] %}
+      <label><input type="radio" name="view" value="{{ v }}" {{ 'checked' if view == v }}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="chips" role="radiogroup" aria-label="Category">
+    <label><input type="radio" name="cat" value="all" {{ 'checked' if cat == 'all' }}><span>All <em>{{ total }}</em></span></label>
+    {% for c in categories %}{% if counts.get(c) %}
+    <label><input type="radio" name="cat" value="{{ c }}" {{ 'checked' if cat == c }}><span>{{ CATEGORY_LABELS[c] }} <em>{{ counts[c] }}</em></span></label>
+    {% endif %}{% endfor %}
+  </div>
+  <input class="search" type="search" name="q" value="{{ q }}" placeholder="Search titles…" aria-label="Search">
+</form>
+
+{% include "_feed_list.html" %}
+{% endblock %}

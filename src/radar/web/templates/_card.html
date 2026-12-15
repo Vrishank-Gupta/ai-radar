@@ -1,0 +1,27 @@
+<article class="card{{ ' read' if c.read_at }}{{ ' starred' if c.starred }}" id="item-{{ c.id }}">
+  <div class="meta">
+    {% if c.category %}<span class="cat cat-{{ c.category }}">{{ CATEGORY_LABELS.get(c.category, c.category) }}</span>{% endif %}
+    <span class="src">{{ c.source|source_name }}</span>
+    {% if c.n_sources and c.n_sources > 1 %}<span class="multi" title="Covered by {{ c.n_sources }} sources">+{{ c.n_sources - 1 }} sources</span>{% endif %}
+    <span class="when">{{ c.when|ago }}</span>
+    <span class="score" title="Relevance {{ c.relevance_score }}/100" style="--s: {{ c.relevance_score or 0 }}">{{ c.relevance_score }}</span>
+  </div>
+  <h3><a href="{{ c.url }}" target="_blank" rel="noopener" data-read="{{ c.id }}">{{ c.title }}</a></h3>
+  {% if c.reason_parts.prose %}<p class="why">{{ c.reason_parts.prose }}</p>{% endif %}
+  {% if c.reason_parts.chips %}<p class="hits">{% for h in c.reason_parts.chips %}<span>{{ h }}</span>{% endfor %}</p>{% endif %}
+  {% if c.excerpt %}
+  <details class="more"><summary>Summary</summary><p>{{ c.excerpt }}{% if c.excerpt|length >= 600 %}…{% endif %}</p></details>
+  {% endif %}
+  <div class="actions">
+    <button class="{{ 'on' if c.starred }}" hx-post="/items/{{ c.id }}/star" hx-target="#item-{{ c.id }}" hx-swap="outerHTML" aria-pressed="{{ 'true' if c.starred else 'false' }}" aria-label="Star">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+    <button class="{{ 'on' if c.read_at }}" hx-post="/items/{{ c.id }}/read?toggle=1" hx-target="#item-{{ c.id }}" hx-swap="outerHTML" aria-label="{{ 'Mark unread' if c.read_at else 'Mark read' }}">
+      <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <span class="spacer"></span>
+    {% if c.discussion_url %}<a class="disc" href="{{ c.discussion_url }}" target="_blank" rel="noopener">{{ c.engagement.get('comments', 0) }} comments</a>{% endif %}
+    <button class="thumb {{ 'on up' if c.rating == 1 }}" hx-post="/items/{{ c.id }}/feedback/up" hx-target="#item-{{ c.id }}" hx-swap="outerHTML" aria-label="More like this">
+      <svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg></button>
+    <button class="thumb {{ 'on down' if c.rating == -1 }}" hx-post="/items/{{ c.id }}/feedback/down" hx-target="#item-{{ c.id }}" hx-swap="outerHTML" aria-label="Less like this">
+      <svg viewBox="0 0 24 24" style="transform: rotate(180deg)"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg></button>
+  </div>
+</article>

@@ -1,0 +1,110 @@
+# AI Radar sources. Every source here is free / no-cost.
+#
+# Fields:
+#   id                 unique name (used in the DB and fetch_log)
+#   type               which parser class handles it (see src/radar/sources/__init__.py)
+#   enabled            turn a source on/off without touching code
+#   weight             0.0–2.0 multiplier used by rules scoring (primary sources > newsletters)
+#   min_interval_min   don't poll more often than this (politeness; `radar fetch` skips early runs)
+#   rate_per_sec       max requests per second to this source
+#   params             parser-specific settings
+#
+# Add a new RSS/Atom feed by copying any `type: rss` block.
+
+sources:
+  # ---------- Tier 1: no key ----------
+  - id: hn_algolia
+    type: hn_algolia
+    weight: 1.2
+    min_interval_min: 60
+    rate_per_sec: 2
+    params:
+      use_profile_keywords: true   # one query per profile keyword (high + medium)
+      extra_queries: []
+      lookback_hours: 48
+
+  - id: hn_top
+    type: hn_top
+    weight: 1.0
+    min_interval_min: 60
+    rate_per_sec: 5
+    params: { limit: 30 }
+
+  - id: arxiv
+    type: arxiv
+    weight: 0.6
+    min_interval_min: 360
+    rate_per_sec: 0.33             # arXiv: 1 request every 3 seconds
+    params:
+      categories: [cs.CL, cs.AI, cs.LG]
+      max_results: 100
+
+  - id: hf_daily_papers
+    type: hf_papers
+    weight: 1.0
+    min_interval_min: 360
+    rate_per_sec: 1
+
+  - id: hf_trending
+    type: hf_trending
+    weight: 1.0
+    min_interval_min: 720
+    rate_per_sec: 1
+    params: { limit: 50 }
+
+  - id: openrouter_models
+    type: openrouter
+    weight: 1.2
+    min_interval_min: 720
+    rate_per_sec: 1
+
+  - id: google_news
+    type: google_news
+    weight: 0.7
+    min_interval_min: 240          # unofficial endpoint: poll lightly
+    rate_per_sec: 0.5
+    params:
+      use_profile_companies: true  # one query per competitor / company_to_watch
+      extra_queries: []
+      hl: en-IN
+      gl: IN
+      ceid: "IN:en"
+
+  # Lab and company blogs
+  - { id: openai_news,      type: rss, weight: 1.5, min_interval_min: 120, params: { url: "https://openai.com/news/rss.xml", group: lab_blog } }
+  - { id: deepmind_blog,    type: rss, weight: 1.5, min_interval_min: 120, params: { url: "https://deepmind.google/blog/rss.xml", group: lab_blog } }
+  - { id: google_ai_blog,   type: rss, weight: 1.3, min_interval_min: 120, params: { url: "https://blog.google/technology/ai/rss/", group: lab_blog } }
+  - { id: hf_blog,          type: rss, weight: 1.2, min_interval_min: 120, params: { url: "https://huggingface.co/blog/feed.xml", group: lab_blog } }
+  - { id: msr_blog,         type: rss, weight: 1.0, min_interval_min: 240, params: { url: "https://www.microsoft.com/en-us/research/feed/", group: lab_blog } }
+  - { id: nvidia_blog,      type: rss, weight: 1.0, min_interval_min: 240, params: { url: "https://blogs.nvidia.com/feed/", group: lab_blog } }
+  - { id: aws_ml_blog,      type: rss, weight: 1.0, min_interval_min: 240, params: { url: "https://aws.amazon.com/blogs/machine-learning/feed/", group: lab_blog } }
+  # Anthropic and Meta AI publish no official RSS. Disabled until you choose an option (see README).
+  - { id: anthropic_news,   type: rss, enabled: false, weight: 1.5, params: { url: null, group: lab_blog } }
+  - { id: meta_ai_blog,     type: rss, enabled: false, weight: 1.5, params: { url: null, group: lab_blog } }
+  # Official Meta Engineering blog, ML category: a real RSS feed, partial stand-in for ai.meta.com/blog.
+  - { id: meta_engineering_ml, type: rss, weight: 1.1, min_interval_min: 360, params: { url: "https://engineering.fb.com/category/ml-applications/feed/", group: lab_blog } }
+
+  # Analysts and newsletters (lower weight: they repeat primary news)
+  - { id: simon_willison,   type: rss, weight: 0.9, min_interval_min: 180, params: { url: "https://simonwillison.net/atom/everything/", group: newsletter } }
+  - { id: latent_space,     type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://www.latent.space/feed", group: newsletter } }
+  - { id: one_useful_thing, type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://www.oneusefulthing.org/feed", group: newsletter } }
+  - { id: import_ai,        type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://importai.substack.com/feed", group: newsletter } }
+  - { id: lennys,           type: rss, weight: 0.7, min_interval_min: 360, params: { url: "https://www.lennysnewsletter.com/feed", group: newsletter } }
+  - { id: product_compass,  type: rss, weight: 0.7, min_interval_min: 360, params: { url: "https://www.productcompass.pm/feed", group: newsletter } }
+  # smol.ai feed is valid but stale since 2026-09-09; AINews now publishes via Latent Space (above).
+  - { id: smol_ai_news,     type: rss, enabled: false, weight: 0.8, min_interval_min: 360, params: { url: "https://news.smol.ai/rss.xml", group: newsletter } }
+
+  # YouTube channels (RSS, no API quota). Add channel IDs here.
+  - { id: yt_openai,        type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A", group: youtube } }
+  - { id: yt_anthropic,     type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA", group: youtube } }
+  - { id: yt_google_deepmind, type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A", group: youtube } }
+
+  # GitHub releases: generated from profile.github_repos_to_watch (one source per repo).
+  - id: github_releases
+    type: github_releases
+    weight: 1.1
+    min_interval_min: 360
+    rate_per_sec: 1
+    params:
+      use_profile_repos: true
+      extra_repos: [anthropics/anthropic-sdk-python, openai/openai-python, langchain-ai/langgraph]

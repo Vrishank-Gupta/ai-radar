@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xml:lang="en-us" xmlns="http://www.w3.org/2005/Atom"><title>Simon Willison's Weblog</title><link href="http://simonwillison.net/" rel="alternate"/><link href="http://simonwillison.net/atom/everything/" rel="self"/><id>http://simonwillison.net/</id><updated>2026-12-13T23:45:15+00:00</updated><author><name>Simon Willison</name></author><entry><title>shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)</title><link href="https://simonwillison.net/2026/Dec/13/shot-scraper-video/" rel="alternate"/><published>2026-12-13T23:45:15+00:00</published><updated>2026-12-13T23:45:15+00:00</updated><id>https://simonwillison.net/2026/Dec/13/shot-scraper-video/</id><summary type="html">
+    
+&lt;p&gt;&lt;strong&gt;&lt;a href="https://www.youtube.com/watch?v=jvSoHC_Phfg"&gt;shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
+Earlier this year I added the &lt;code&gt;shot-scraper video&lt;/code&gt; command to my &lt;a href="https://shot-scraper.datasette.io/"&gt;shot-scraper&lt;/a&gt; CLI tool for taking screenshots and interacting with web pages from the terminal.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://shot-scraper.datasette.io/en/stable/video.html"&gt;shot-scraper video&lt;/a&gt; uses a YAML format to describe a sequence of actions to be taken against a website while recording a video. The format is designed to be easy for agents to write, after first reading the &lt;code&gt;shot-scraper video --help&lt;/code&gt; output to learn the syntax.&lt;/p&gt;
+&lt;p&gt;&lt;lite-youtube videoid="jvSoHC_Phfg" js-api="js-api"
+  title="shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)"
+  playlabel="Play: shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)"
+&gt; &lt;/lite-youtube&gt;
+
+
+    &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/youtube"&gt;youtube&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/shot-scraper"&gt;shot-scraper&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/coding-agents"&gt;coding-agents&lt;/a&gt;&lt;/p&gt;
+
+
+
+</summary><category term="youtube"/><category term="shot-scraper"/><category term="coding-agents"/></entry><entry><title>GPT-6.3 Astra is a beast at video creation and 3D modeling</title><link href="https://simonwillison.net/2026/Dec/13/astra-is-a-beast/" rel="alternate"/><published>2026-12-13T22:16:51+00:00</published><updated>2026-12-13T22:16:51+00:00</updated><id>https://simonwillison.net/2026/Dec/13/astra-is-a-beast/</id><summary type="html">
+    &lt;p&gt;It's only been generally available for about 48 hours, but it's quickly becoming apparent that one of the most impressive capabilities of OpenAI's &lt;a href="https://openai.com/index/introducing-gpt-6-3-astra/"&gt;new GPT-6.3 Astra&lt;/a&gt; is its talent for 2D and 3D animation and modeling.&lt;/p&gt;
+
+&lt;p&gt;I'll share some of my own experiments and dig into how it achieved these results.&lt;/p&gt;
+
+&lt;h4 id="2d-animated-ai-mega-slop"&gt;2D animated AI mega-slop&lt;/h4&gt;
+
+&lt;p&gt;Matthew Berman &lt;a href="https://twitter.com/matthewberman/status/2131483662709592168"&gt;shared his result&lt;/a&gt; for the prompt "Make the most AI-slop video you possibly can". I couldn't resist trying that exact prompt myself.&lt;/p&gt;
+
+&lt;p&gt;I ran it using the ChatGPT iOS app, in a fresh "Work" session using GPT-6.3 Astra Ultra. Here's the resulting abomination:&lt;/p&gt;
+
+&lt;video style="display:block; width:80%; max-width:720px; height:auto; margin:0 auto;" controls="controls" playsinline="playsinline" preload="none" width="720" height="1280" poster="https://static.simonwillison.net/static/2026/slop-video.jpg"&gt;
+
+  &lt;source src="https://static.simonwillison.net/static/2026/slop-video.mp4" type="video/mp4" /&gt;
+
+&lt;/video&gt;
+
+&lt;p style="margin-top: 1em"&gt;Astra evidently has a masterful understanding of the slop aesthetic. From the reasoning trace:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;The kitten got zero likes on his birthday and cried hard enough to flood Dubai. I’ve got the opening shots, and I’m bringing in a pelican on a bicycle for the rescue.&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;OpenAI retired their video generation model, Sora, &lt;a href="https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation"&gt;earlier this year&lt;/a&gt;. So how did Astra create this animated video?&lt;/p&gt;
+
+&lt;p&gt;Unsurprisingly, the answer is code, combined with their static image generation model.&lt;/p&gt;
+
+&lt;p&gt;Astra started out by using the &lt;code&gt;image_gen&lt;/code&gt; tool to create several reference images. Annoyingly, that tool doesn't expose the exact version of the underlying image model, but I expect it's &lt;a href="https://openai.com/index/introducing-images-2-6/"&gt;ChatGPT Images 2.6&lt;/a&gt;, which was released on November 4th.&lt;/p&gt;
+
+&lt;p&gt;Here's one of those reference images:&lt;/p&gt;
+
+&lt;p&gt;&lt;img src="https://static.simonwillison.net/static/2026/triptych.jpg" alt="A pelican pedals through water, then shows a phone to a crying kitten on a raft. In the third panel, the kitten beams through tears and holds up a glowing red badge with a white heart and the number 1." style="max-width: 100%;" /&gt;&lt;/p&gt;
+
+&lt;p&gt;I extracted the prompts it sent to the image generator into &lt;a href="https://github.com/simonw/zero-likes/blob/main/Zero-Likes-prompts.md"&gt;this markdown file&lt;/a&gt;. Some highlights:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;Almost offensively sentimental hyper-real CGI, detailed, over-saturated orange and teal, blown-out golden rim lights, huge round wet glassy innocent eyes with multiple specular highlights. Pure kitsch, unreal engine maximalism, award winning viral social media slop. [...]&lt;/p&gt;
+
+&lt;p&gt;Rescuer is an anthropomorphic white pelican with a long orange gular pouch and beak on a professional bodybuilder's spectacularly jacked physique with white feathers, wearing a bright red tank top and gold chain. Comically muscular, extremely heroic.&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;Why a pelican on a bicycle? For a moment I thought it might have learned about &lt;a href="https://simonwillison.net/tags/pelican-riding-a-bicycle/"&gt;my benchmark&lt;/a&gt; from the model weights, but it turned out the ChatGPT memory feature had injected notes about pelicans on bicycles (and an alarmingly long list of other pieces of personal context) invisibly into the conversation without me asking it to. I continue &lt;a href="https://simonwillison.net/2025/May/21/chatgpt-new-memory/"&gt;to dislike this feature&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;When I asked why it had picked a pelican, it said:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;It was a deliberate Easter egg for you. I know from previous conversations that &lt;strong&gt;a pelican riding a bicycle&lt;/strong&gt; is your signature AI image-generation benchmark.&lt;/p&gt;
+
+&lt;p&gt;Making him a ridiculously muscular single father of 47 who cycles across a flooded Dubai seemed like the natural evolution of that benchmark.&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;Astra has a dry sense of humor which I am rather enjoying.&lt;/p&gt;
+
+&lt;h4 id="but-let-s-talk-about-the-code"&gt;But let's talk about the code&lt;/h4&gt;
+
+&lt;p&gt;In Astra's &lt;a href="https://gist.github.com/simonw/52dba1b614081fcad5763a1a738cd7c6"&gt;own words&lt;/a&gt;:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;I generated six images, then wrote a custom animation engine in C++ specifically for this 30-second video.&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;Astra is the first model I've used which seems keen to use C++!&lt;/p&gt;
+
+&lt;p&gt;I had it provide me a zip file with all of the build scripts, which I've &lt;a href="https://github.com/simonw/zero-likes"&gt;pushed to this GitHub repository&lt;/a&gt;.  It used 1,635 lines of C++, 660 of Python, and 158 of JavaScript.&lt;/p&gt;
+
+&lt;p&gt;There are some neat tricks in there.&lt;/p&gt;
+
+&lt;p&gt;The video is crafted from six generated images (&lt;a href="https://github.com/simonw/zero-likes/blob/main/render/0.png"&gt;0&lt;/a&gt;, &lt;a href="https://github.com/simonw/zero-likes/blob/main/render/1.png"&gt;1&lt;/a&gt;, &lt;a href="https://github.com/simonw/zero-likes/blob/main/render/2.png"&gt;2&lt;/a&gt;, &lt;a href="https://github.com/simonw/zero-likes/blob/main/render/3.png"&gt;3&lt;/a&gt;, &lt;a href="https://github.com/simonw/zero-likes/blob/main/render/4.png"&gt;4&lt;/a&gt;, &lt;a href="https://github.com/simonw/zero-likes/blob/main/render/5.png"&gt;5&lt;/a&gt;), each of which is a triptych (the model's own term) of three panels, as seen above.&lt;/p&gt;
+
+&lt;p&gt;The C++ code then animates them. &lt;a href="https://github.com/simonw/zero-likes/blob/e73f43fb6e965c35ea1dc71b767d479785b93286/tears.h"&gt;tears.h&lt;/a&gt; is a fluid simulation engine for the tears (there are a lot of tears in this video). &lt;a href="https://github.com/simonw/zero-likes/blob/e73f43fb6e965c35ea1dc71b767d479785b93286/money.h"&gt;money.h&lt;/a&gt; generates rotating coins and fluttering bank notes entirely in code. &lt;a href="https://github.com/simonw/zero-likes/blob/e73f43fb6e965c35ea1dc71b767d479785b93286/cycling.h"&gt;cycling.h&lt;/a&gt; extracts and then deforms the leg parts of a pelican image to make it appear like it's cycling.&lt;/p&gt;
+
+&lt;p&gt;When I asked how it worked, Astra built me this explainer video showing how each of the animated scenes is constructed:&lt;/p&gt;
+
+
+
+&lt;video controls="controls" playsinline="playsinline" preload="none" width="1440" height="864" poster="https://static.simonwillison.net/static/2026/Zero-Likes-breakdown.jpg"&gt;
+
+  &lt;source src="https://static.simonwillison.net/static/2026/Zero-Likes-breakdown.mp4" type="video/mp4" /&gt;
+
+&lt;/video&gt;
+
+
+
+&lt;p&gt;The audio narration was created using &lt;a href="https://github.com/festvox/flite"&gt;CMU's Flite&lt;/a&gt; speech synthesis engine, driven &lt;a href="https://github.com/simonw/zero-likes/blob/e73f43fb6e965c35ea1dc71b767d479785b93286/speech.py"&gt;by Python ctypes in speech.py&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;The musical score is composed using Python, with &lt;a href="https://github.com/fluidsynth/fluidsynth"&gt;FluidSynth&lt;/a&gt; (again via &lt;code&gt;ctypes&lt;/code&gt;) and the &lt;a href="https://timbrechbill.com/saxguru/Timidity.php"&gt;TimGM6mb.sf2&lt;/a&gt;  sound font providing the instruments.&lt;/p&gt;
+
+&lt;p&gt;The captions are rendered &lt;a href="https://github.com/simonw/zero-likes/blob/main/type.js"&gt;by this type.js Node script&lt;/a&gt;, using &lt;code&gt;OpenSans-ExtraBold.ttf&lt;/code&gt; and &lt;code&gt;NotoColorEmoji.ttf&lt;/code&gt;. Here's the list of captions:&lt;/p&gt;
+
+&lt;div class="highlight highlight-source-js"&gt;&lt;pre&gt;&lt;span class="pl-k"&gt;const&lt;/span&gt; &lt;span class="pl-s1"&gt;captions&lt;/span&gt;&lt;span class="pl-c1"&gt;=&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;925&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'THIS KITTEN'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🥺'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;1010&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'GOT 0 LIKES'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💔'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'red'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;5&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;1005&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'ON HIS BIRTHDAY'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😭'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;1&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;915&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'HE CRIED'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😭'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'blue'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;1&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;919&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'SO HARD...'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😭'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;928&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'HIS TEARS'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💦'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'blue'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;929&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'FLOODED'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;932&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'DUBAI'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😱'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'red'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;982&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'THE RICH'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💸'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'green'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;982&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'ESCAPED'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;982&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'ON PRIVATE'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;5&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;982&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'BANANAS'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🍌'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;853&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'BUT THIS'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;855&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'PELICAN'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😳'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;941&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'A SINGLE DAD'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;6&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;932&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'OF 47'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🤯'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;5&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;939&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'PEDALED'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;5&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;1&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;956&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'6,000 MILES'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🔥'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'green'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;1&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;3&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;5&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;937&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'THROUGH THE TEARS'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💦'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'blue'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;6&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;973&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'JUST TO'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;6&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;974&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'GIVE HIM...'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;7&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;99&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'ONE LIKE'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'❤️'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;8&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;922&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'20 YEARS LATER'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;9&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;886&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'THAT KITTEN'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;9&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;900&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'BECAME...'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'👑'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;10&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;1081&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'THE CEO'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💰'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'green'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;10&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;4&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;1081&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'OF WATER'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💧'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'blue'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;11&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;913&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'EVERY TIME'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;null&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;11&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;913&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'YOU SCROLL'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'📱'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;12&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;945&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'HE FIRES'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🔥'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'red'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;12&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;949&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'A DOLPHIN'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'💔'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;
+
+ &lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;13&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;0&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;840&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'TYPE “AMEN”'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'🙏'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'green'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-kos"&gt;[&lt;/span&gt;&lt;span class="pl-c1"&gt;13&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;2&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-c1"&gt;880&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'TO SAVE GARY'&lt;/span&gt;&lt;span class="pl-kos"&gt;,&lt;/span&gt;&lt;span class="pl-s"&gt;'😭'&lt;/span&gt;&lt;span class="pl-kos"&gt;]&lt;/span&gt;
+
+&lt;span class="pl-kos"&gt;]&lt;/span&gt;&lt;span class="pl-kos"&gt;;&lt;/span&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;There are a lot of component parts to all of this!&lt;/p&gt;
+
+&lt;p&gt;I used "Ultra" mode for the video, and most of my experiments so far with GPT-6.3 Astra - both in ChatGPT Work and in Codex - have used Ultra mode. I'm on the $200/month OpenAI plan and I am finding that the 3x usage allowance for 6.3 compared to 6.2 means defaulting to Ultra is still staying well within my credit budget.&lt;/p&gt;
+
+&lt;h4 id="game-projects-come-with-a-clear-aesthetic"&gt;Game projects come with a clear aesthetic&lt;/h4&gt;
+
+&lt;p&gt;I decided to let it loose on &lt;a href="https://simonwillison.net/2026/Oct/20/battledrones/"&gt;my Battle Drones RTS project&lt;/a&gt;, which was mainly assembled by Claude Opus 5.5. I fired up Codex and said:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;&lt;code&gt;In ~/dev/battledrones start your own worktree branch and be ambitious and wildly creative in improving this game - make it much more fun and give the graphics a significant upgrade too&lt;/code&gt;&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;I haven't merged the branch into main yet, but you can see what it came up with &lt;a href="https://github.com/simonw/battledrones/pull/51"&gt;on the PR&lt;/a&gt; or  &lt;a href="https://d98c2ba2-battledrones.simonw.workers.dev/"&gt;via this Cloudflare Pages preview&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;It's definitely got more of a sense of "fun" now - it added a weird Afterglow "arcade mode" where you control an individual Goliath, and applied a number of different graphical upgrades - my favorite is the new tire tracks left by the tanks.&lt;/p&gt;
+
+&lt;p&gt;It also redesigned the launch screen to look like this:&lt;/p&gt;
+
+&lt;p&gt;&lt;img src="https://static.simonwillison.net/static/2026/battle-drones-astra.jpg" alt="A towering blue robot and the bold, slanted Battle Drones logo fill the left side against a fiery orange sky. A yellow “Play Skirmish” button stands out on the dark menu on the right." style="max-width: 100%;" /&gt;&lt;/p&gt;
+
+&lt;p&gt;Then David Cramer &lt;a href="https://x.com/zeeg/status/2131913871875281297"&gt;shared this image&lt;/a&gt; of his game project, also by Astra, saying "I've seen a half dozen that look like this today":&lt;/p&gt;
+
+&lt;p&gt;&lt;img src="https://static.simonwillison.net/static/2026/riftfront.jpeg" alt="The bold, slanted Riftfront logo sits above a dark menu with a yellow “Quick Play” button on the left. On the right, an armored figure in a flowing red scarf overlooks a canyon at sunset." style="max-width: 100%;" /&gt;&lt;/p&gt;
+
+&lt;p&gt;It turns out Astra has a very obvious preferred aesthetic for game projects, which really stands out once you've seen a few examples.&lt;/p&gt;
+
+&lt;h4 id="does-it-blend-"&gt;Does it Blend?&lt;/h4&gt;
+
+&lt;p&gt;I love &lt;a href="https://til.simonwillison.net/llms/blender-coding-agents-macos"&gt;trying these models with Blender&lt;/a&gt;, so I fired up a fresh Codex session and prompted:&lt;/p&gt;
+
+&lt;blockquote&gt;
+
+&lt;p&gt;&lt;code&gt;You have Blender on this machine. Use it to create a short extremely realistic 3D video of a kakapo parrot - research online for reference images first&lt;/code&gt;&lt;/p&gt;
+
+&lt;/blockquote&gt;
+
+&lt;p&gt;I was impressed by the initial frame - really great feathers! - but when I clicked "play", the face started moving in a way that didn't seem to connect with the body.&lt;/p&gt;
+
+
+
+&lt;video controls="controls" playsinline="playsinline" preload="none" width="1920" height="1080" poster="https://static.simonwillison.net/static/2026/Kakapo-largest.jpg"&gt;
+
+  &lt;source src="https://static.simonwillison.net/static/2026/Kakapo-largest.mp4" type="video/mp4" /&gt;
+
+&lt;/video&gt;
+
+
+
+&lt;p&gt;I opened up the Blender file it had created (130MB! presumably because of all those feathers) and found that it had only bothered with the areas of the bird that would be in the shot:&lt;/p&gt;
+
+&lt;p&gt;&lt;img src="https://static.simonwillison.net/static/2026/kakapo-blender.jpg" alt="In Blender, the kākāpō’s dense olive-brown feathers stop abruptly above a smooth, dark underside with no legs or feet. Gray ferns and tree trunks surround the bird." style="max-width: 100%;" /&gt;&lt;/p&gt;
+
+&lt;p&gt;I expect I could get a better result if I encouraged Astra to find some videos of Kākāpō and use its video analysis abilities for extra inspiration.&lt;/p&gt;
+
+&lt;h4 id="and-some-stuff-other-people-have-built"&gt;And some stuff other people have built&lt;/h4&gt;
+
+&lt;p&gt;Twitter is &lt;em&gt;flooded&lt;/em&gt; with impressive GPT-6.3 Astra 3D projects right now. Here are a few that caught my eye, imported (by Astra driving a browser in Codex) from my Twitter bookmarks:&lt;/p&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/victornunez/status/2132140748183109859" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/victornunez-2132140748183109859.jpg" alt="An upside-down view of a domed glasshouse in the garden" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;A 184-acre garden with 38,219 trees in Three.js&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Victor E. Nunez (&lt;a href="https://twitter.com/victornunez"&gt;@victornunez&lt;/a&gt;) · &lt;a href="https://twitter.com/victornunez/status/2132140748183109859"&gt;December 13, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/sharifshameem/status/2131470229683548483" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/sharifshameem-2131470229683548483.jpg" alt="Swimmers in the pools beneath the glass roof of San Francisco’s Sutro Baths" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;San Francisco’s Sutro Baths recreated in Blender&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Sharif Shameem (&lt;a href="https://twitter.com/sharifshameem"&gt;@sharifshameem&lt;/a&gt;) · &lt;a href="https://twitter.com/sharifshameem/status/2131470229683548483"&gt;December 11, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/Dimillian/status/2131676822584844724" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/Dimillian-2131676822584844724-1.jpg" alt="Light shafts crossing a ruined indoor pool with peeling tiles and abandoned equipment" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;An abandoned swimming pool you can &lt;a href="https://afterlight-piscine-des-ormes.openai.chatgpt.site"&gt;explore in your browser&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Thomas Ricouard (&lt;a href="https://twitter.com/Dimillian"&gt;@Dimillian&lt;/a&gt;) · &lt;a href="https://twitter.com/Dimillian/status/2131676819099361417"&gt;December 12, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/emollick/status/2131606595498893821" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/emollick-2131606595498893821.jpg" alt="Waves crashing between Gothic towers and a glowing rose window" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;An infinite city of neo-Gothic towers in a stormy ocean&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Ethan Mollick (&lt;a href="https://twitter.com/emollick"&gt;@emollick&lt;/a&gt;) · &lt;a href="https://twitter.com/emollick/status/2131606595498893821"&gt;December 11, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/krishnerkar/status/2131877531280347304" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/krishnerkar-2131877531280347304.jpg" alt="The illuminated towers of the Sagrada Família above Barcelona at dusk" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;A time-lapse of the Sagrada Família’s 144-year construction&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;krish (&lt;a href="https://twitter.com/krishnerkar"&gt;@krishnerkar&lt;/a&gt;) · &lt;a href="https://twitter.com/krishnerkar/status/2131877531280347304"&gt;December 12, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/goodside/status/2131894788362486042" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/goodside-2131894788362486042.jpg" alt="Multicolored balls bouncing through a spiral of glowing polygonal rings" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;From five bouncing balls to a 3D neon maze&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Riley Goodside (&lt;a href="https://twitter.com/goodside"&gt;@goodside&lt;/a&gt;) · &lt;a href="https://twitter.com/goodside/status/2131894788362486042"&gt;December 12, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/genmon/status/2132089244768464967" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/genmon-2132089244768464967.jpg" alt="Matt Webb showing the Around the World music video in his browser" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;A &lt;a href="https://t.co/9Ulxot1pLK"&gt;voice-controlled version&lt;/a&gt; of Daft Punk’s “Around the World”&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Matt Webb (&lt;a href="https://twitter.com/genmon"&gt;@genmon&lt;/a&gt;) · &lt;a href="https://twitter.com/genmon/status/2132089244768464967"&gt;December 13, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+
+
+
+&lt;figure style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75em 1em; margin:0 0 1.5em"&gt;
+
+  &lt;div style="display:flex; flex:0 1 288px; min-width:0; flex-wrap:wrap; justify-content:center; gap:8px"&gt;
+
+    &lt;a href="https://twitter.com/gabrielchua/status/2131479019971555620" style="max-width:100%"&gt;&lt;img style="display:block; max-width:100%; height:auto" src="https://static.simonwillison.net/static/2026/astra-3d/gabrielchua-2131479019971555620.jpg" alt="A gray tabby cat walking across a kitchen floor" width="288" loading="lazy" /&gt;&lt;/a&gt;
+
+  &lt;/div&gt;
+
+  &lt;figcaption style="flex:1 1 16em; min-width:0; overflow-wrap:anywhere"&gt;
+
+    &lt;p style="margin:0"&gt;&lt;strong&gt;A cat knocking a glass of water off a table&lt;/strong&gt;&lt;/p&gt;
+
+    &lt;p style="margin:0.5em 0 0"&gt;Gabriel Chua (&lt;a href="https://twitter.com/gabrielchua"&gt;@gabrielchua&lt;/a&gt;) · &lt;a href="https://twitter.com/gabrielchua/status/2131479019971555620"&gt;December 11, 2026&lt;/a&gt;&lt;/p&gt;
+
+  &lt;/figcaption&gt;
+
+&lt;/figure&gt;
+    
+        &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/3d"&gt;3d&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/ai"&gt;ai&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/openai"&gt;openai&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/generative-ai"&gt;generative-ai&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/llms"&gt;llms&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/blender"&gt;blender&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/slop"&gt;slop&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/gpt"&gt;gpt&lt;/a&gt;&lt;/p&gt;
+    
+
+</summary><category term="3d"/><category term="ai"/><category term="openai"/><category term="generative-ai"/><category term="llms"/><category term="blender"/><category term="slop"/><category term="gpt"/></entry><entry><title>Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)</title><link href="https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/" rel="alternate"/><published>2026-12-12T23:54:53+00:00</published><updated>2026-12-12T23:54:53+00:00</updated><id>https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/</id><summary type="html">
+    
+&lt;p&gt;&lt;strong&gt;&lt;a href="https://www.youtube.com/watch?v=f6HoRQdFVXw"&gt;Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
+This video introduces the brand new &lt;a href="https://github.com/datasette/datasette-auth-atproto"&gt;datasette-auth-atproto&lt;/a&gt; plugin for Datasette, which adds the ability to "Sign in with Bluesky", or any other AT Protocol identity, to your Datasette instance.&lt;/p&gt;
+&lt;p&gt;Unlike &lt;a href="https://github.com/simonw/datasette-auth-github"&gt;datasette-auth-github&lt;/a&gt;, this plugin does not require you to first configure an OAuth provider with a third party service. Install the plugin and it will start working straight away.&lt;/p&gt;
+&lt;p&gt;Here's &lt;a href="https://docs.datasette.io/en/latest/authentication.html"&gt;full documentation&lt;/a&gt; on Datasette's approach to authentication and permissions.&lt;/p&gt;
+&lt;p&gt;&lt;lite-youtube videoid="f6HoRQdFVXw" js-api="js-api"
+  title="Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)"
+  playlabel="Play: Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)"
+&gt; &lt;/lite-youtube&gt;
+
+
+    &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/youtube"&gt;youtube&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/datasette"&gt;datasette&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/bluesky"&gt;bluesky&lt;/a&gt;&lt;/p&gt;
+
+
+
+</summary><category term="youtube"/><category term="datasette"/><category term="bluesky"/></entry></feed>

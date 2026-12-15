@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A"/>
+ <id>yt:channel:XZCJLdBC09xxGZ6gcdrc6A</id>
+ <yt:channelId>XZCJLdBC09xxGZ6gcdrc6A</yt:channelId>
+ <title>OpenAI</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCXZCJLdBC09xxGZ6gcdrc6A"/>
+ <author>
+  <name>OpenAI</name>
+  <uri>https://www.youtube.com/channel/UCXZCJLdBC09xxGZ6gcdrc6A</uri>
+ </author>
+ <published>2017-03-09T19:25:18+00:00</published>
+ <entry>
+  <id>yt:video:jgPRijtENYI</id>
+  <yt:videoId>jgPRijtENYI</yt:videoId>
+  <yt:channelId>UCXZCJLdBC09xxGZ6gcdrc6A</yt:channelId>
+  <title>GPT-6.3 Astra at work</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=jgPRijtENYI"/>
+  <author>
+   <name>OpenAI</name>
+   <uri>https://www.youtube.com/channel/UCXZCJLdBC09xxGZ6gcdrc6A</uri>
+  </author>
+  <published>2026-12-11T22:21:53+00:00</published>
+  <updated>2026-12-12T00:18:55+00:00</updated>
+  <media:group>
+   <media:title>GPT-6.3 Astra at work</media:title>
+   <media:content url="https://www.youtube.com/v/jgPRijtENYI?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i3.ytimg.com/vi/jgPRijtENYI/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Meet GPT-6.3 Astra, our most powerful model yet.
+
+From turning 3D models into technical drawings to building interactive dashboards that track global shipments, Astra helps teams take on more ambitious work.
+
+On Terminal-Bench 4.1, Astra outperforms competing models while costing up to 91% less per task.
+
+Learn more at https://openai.com/index/introducing-gpt-6-3-astra/</media:description>
+   <media:community>
+    <media:starRating count="2299" average="5.00" min="1" max="5"/>
+    <media:statistics views="173674"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:w8gtRpm40QA</id>
+  <yt:videoId>w8gtRpm40QA</yt:videoId>
+  <yt:channelId>UCXZCJLdBC09xxGZ6gcdrc6A</yt:channelId>
+  <title>GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=w8gtRpm40QA"/>
+  <author>
+   <name>OpenAI</name>
+   <uri>https://www.youtube.com/channel/UCXZCJLdBC09xxGZ6gcdrc6A</uri>
+  </author>
+  <published>2026-12-11T21:26:27+00:00</published>
+  <updated>2026-12-11T21:45:57+00:00</updated>
+  <media:group>
+   <media:title>GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp</media:title>
+   <media:content url="https://www.youtube.com/v/w8gtRpm40QA?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/w8gtRpm40QA/hqdefault.jpg" width="480" height="360"/>
+   <media:description>“I have not seen a model do that before.”
+
+Anton Biryukov at Ramp used GPT-6.3 Astra to build a physics puzzle game for testing how AI models solve problems and learn from mistakes. When he asked Astra to explain part of the game, he expected a text answer. Astra created a detailed video walkthrough instead.
+
+Watch Anton share his “holy moly” moment and his first impressions of GPT-6.3 Astra.
+
+Explore GPT-6.3 Astra: https://openai.com/index/introducing-gpt-6-3-astra/</media:description>
+   <media:community>
+    <media:starRating count="380" average="5.00" min="1" max="5"/>
+    <media:statistics views="42924"/>
+   </media:community>
+  </media:group>
+ </entry>
+ </feed>

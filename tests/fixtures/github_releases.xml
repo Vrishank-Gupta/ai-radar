@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/anthropics/anthropic-sdk-python/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/anthropics/anthropic-sdk-python/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/anthropics/anthropic-sdk-python/releases.atom"/>
+  <title>Release notes from anthropic-sdk-python</title>
+  <updated>2026-12-10T18:08:16Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/590187800/v2.20.0</id>
+    <updated>2026-12-10T18:10:09Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.20.0"/>
+    <title>v2.20.0</title>
+    <content type="html">&lt;h3&gt;Features&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; add claude.ai Project filtering and grouping to the usage and cost reports&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; add delivery_health.traces to beta telemetry destinations&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; add Project tag filtering and grouping to the usage and cost reports&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; add support for Project tags in the Admin API&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bug Fixes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;client:&lt;/strong&gt; record the created resource&#39;s ID on spans for union responses&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Chores&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;docs:&lt;/strong&gt; clarify plugin usage and unified chat counts in analytics&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;docs:&lt;/strong&gt; correct the descriptions of plugin warnings and &lt;code&gt;reach&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;A warning in a marketplace validation report can be a note that leaves nothing out of the plugin. The descriptions no longer say that every warning is something left out.&lt;/p&gt;
+&lt;p&gt;A shell command marked with &lt;code&gt;!&lt;/code&gt; in the text of a plugin&#39;s skills or commands can make the plugin&#39;s &lt;code&gt;reach&lt;/code&gt; &lt;code&gt;privileged&lt;/code&gt;. The description of &lt;code&gt;reach&lt;/code&gt; now says so.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;docs:&lt;/strong&gt; simplify descriptions of analytics counts&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;docs:&lt;/strong&gt; state the 456-day limit on how far back usage reports can start&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;internal:&lt;/strong&gt; stop ten tests from failing at random&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;internal:&lt;/strong&gt; support per-branch baselines in breaking change detection&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;internal:&lt;/strong&gt; tell reviewers how public names are cased&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Documentation&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; clarify when linked_billing_required is returned&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>anthropic-sdks-releaser[bot]</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/76263028?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/590187800/v2.19.0</id>
+    <updated>2026-12-09T18:49:16Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.19.0"/>
+    <title>v2.19.0</title>
+    <content type="html">&lt;h3&gt;Features&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add async tools and Managed Agents custom tool policies&lt;/p&gt;
+&lt;p&gt;Adds &lt;code&gt;status&lt;/code&gt; on tool results, the &lt;code&gt;wait_20261101&lt;/code&gt; tool and &lt;code&gt;capabilities.async_tools&lt;/code&gt;. Managed Agents gains &lt;code&gt;async_tools&lt;/code&gt; on sessions and deployments, and &lt;code&gt;permission_policy&lt;/code&gt; on custom tools.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add Claude Tag Bundle repositories and plugins endpoints&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add compliance_api_in_use error for compliance settings updates&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add Connectors, Connector Requests and Connector Request Blocks to the Admin API&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add cryptanalysis refusal category&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add error codes for JSON value and document text limits&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add session error types for images and documents that an agent went on without&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add support for reading and replacing the IP allowlist&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add the baa_confirmation_required error to workspace create and update&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add the inference_geo_required error code to messages&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add the linked_billing_required error code&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add the media_download_failed and media_processing_failed error codes&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; name the compliance review case action refusal&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bug Fixes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;aws:&lt;/strong&gt; sign each request with one snapshot of the AWS credentials&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;AnthropicBedrock&lt;/code&gt;, &lt;code&gt;AnthropicBedrockMantle&lt;/code&gt; and &lt;code&gt;AnthropicAWS&lt;/code&gt; could sign a request with an access key, secret key and session token from different renewals of temporary AWS credentials, which AWS refuses with a 403. With an assumed role whose credentials last 15 minutes (&lt;code&gt;duration_seconds = 900&lt;/code&gt;), every request failed this way.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;google-cloud:&lt;/strong&gt; send compliance routes to the organization endpoint&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;parsing:&lt;/strong&gt; return an answer that parses to &lt;code&gt;[]&lt;/code&gt;, &lt;code&gt;0&lt;/code&gt; or &lt;code&gt;False&lt;/code&gt; from &lt;code&gt;parsed_output&lt;/code&gt; instead of &lt;code&gt;None&lt;/code&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;streaming:&lt;/strong&gt; end a stream that is silent for 5 minutes&lt;/p&gt;
+&lt;p&gt;Without a &lt;code&gt;timeout&lt;/code&gt; of your own, a stream that sends nothing for 5 minutes now raises &lt;code&gt;anthropic.APITimeoutError&lt;/code&gt;. It used to take 10 minutes. Opening the stream still has 10 minutes, and &lt;code&gt;DefaultAioHttpClient&lt;/code&gt; is unchanged.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;threads:&lt;/strong&gt; keep threading when &lt;code&gt;thread_not_found&lt;/code&gt; follows a change to the request&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Chores&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; remove retired Claude Mythos Preview model&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; add deprecation messages to deprecated fields&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; clarify what the Analytics file count includes&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; clarify when a plugin&#39;s skill name is already taken&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; drop workspace removal advice from telemetry destinations&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; say that Managed Agents keeps queued messages after an error&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; use valid dates in Analytics API examples&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; fix lint with anyio 4.14&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; record the retry attempt on each request&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; wait for the tool to start in session runner and environment worker tests&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Documentation&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; list the supported order_by values for the analytics endpoints&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; name the action that a compliance review case records&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; say what to check when storage_not_ready lasts&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;computer-use:&lt;/strong&gt; have the sample confirm ask before a click, scroll or drag presses a key&lt;/li&gt;
+&lt;li&gt;name the current permission for detaching External Storage&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>anthropic-sdks-releaser[bot]</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/76263028?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/590187800/v2.18.0</id>
+    <updated>2026-12-07T18:36:26Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.18.0"/>
+    <title>v2.18.0</title>
+    <content type="html">&lt;h3&gt;Features&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add plugin_id to organization skills analytics&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add policy attestations and eligibility lists to beta user profiles&lt;/p&gt;
+&lt;p&gt;The beta user profiles resource no longer sends a beta value by default and has the same fields as the generally available resource, plus policy_attestations. It keeps the enrollment URL method.&lt;/p&gt;
+&lt;p&gt;Added: policy_attestations, eligibility list methods (list, retrieve, download), programs, enforcement_status, enforcement_actions and a filter on enforcement status when listing.&lt;/p&gt;
+&lt;p&gt;Removed: trust_grants and its type, external_id and external_user_onboarded_at. Use programs, external_user_details.reference_id and external_user_details.onboarded_at.&lt;/p&gt;
+&lt;p&gt;To read or write policy_attestations, pass the beta value platform-efs-attestation-2026-11-05. Each value is an object, or null to withdraw it. The eligibility list methods send that beta value themselves. Passing user-profiles-2026-08-18 or user-profiles-2026-09-04 returns that older format, which these types do not describe.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add storage_capacity_reached error code on workspaces&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add typed errors for the eligibility list methods&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;api:&lt;/strong&gt; add user_profile_ids filter to list workspaces&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;middleware:&lt;/strong&gt; add &lt;code&gt;APIRequest.path&lt;/code&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Bug Fixes&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;bedrock,vertex:&lt;/strong&gt; re-derive base_url when with_options changes region&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; don&#39;t repeat renamed properties in repr() and to_json()&lt;/p&gt;
+&lt;p&gt;A response property whose Python name differs from its API name, such as &lt;code&gt;from_&lt;/code&gt;, is no longer also kept under its API name among the model&#39;s extra properties.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; fix stream and parse crashes on pydantic v1&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; hide auth headers in debug logs&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; hide sensitive values in repr()&lt;/p&gt;
+&lt;p&gt;A property that the API marks as sensitive now prints &lt;code&gt;REDACTED&lt;/code&gt; when you print a model. Read its value from the attribute.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; pick the variant by its discriminator for union responses&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; raise API errors for raw responses when the client has middleware&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; raise APIConnectionError when a connection drops while a response is read&lt;/p&gt;
+&lt;p&gt;A connection that fails while the body of a &lt;code&gt;.with_streaming_response&lt;/code&gt; or raw response is read used to raise the HTTP library&#39;s own error, such as &lt;code&gt;httpx2.ReadError&lt;/code&gt;.&lt;br&gt;
+It now raises &lt;code&gt;anthropic.APIConnectionError&lt;/code&gt;, or its subclass &lt;code&gt;anthropic.APITimeoutError&lt;/code&gt; for a timeout, with the original error as its &lt;code&gt;__cause__&lt;/code&gt;. Both are also an &lt;code&gt;anthropic.APIError&lt;/code&gt;.&lt;br&gt;
+Code that catches &lt;code&gt;httpx2&lt;/code&gt; errors around these reads should catch &lt;code&gt;anthropic.APIConnectionError&lt;/code&gt; instead.&lt;br&gt;
+If the connection drops while an error response&#39;s body is read, the client now raises the error for its status code.&lt;br&gt;
+An error that your own code raises while a stream is read, such as in a wrapper around the response&#39;s body, is no longer turned into &lt;code&gt;APIConnectionError&lt;/code&gt;.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;client:&lt;/strong&gt; raise APIConnectionError when a token request loses its connection&lt;/p&gt;
+&lt;p&gt;A connection that fails while the SDK gets a token or credentials now raises &lt;code&gt;APIConnectionError&lt;/code&gt;, with the original error as its cause, and the request is retried as after any other connection error. This covers Google Cloud and Vertex, AWS and Bedrock, workload identity federation and saved logins.&lt;/p&gt;
+&lt;p&gt;Code that catches a &lt;code&gt;google-auth&lt;/code&gt; or &lt;code&gt;botocore&lt;/code&gt; error for a lost connection should catch &lt;code&gt;APIConnectionError&lt;/code&gt; instead. &lt;code&gt;except WorkloadIdentityError&lt;/code&gt; still catches what it caught before.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;environments:&lt;/strong&gt; protect memory folders and read-only directories from paths with another spelling&lt;/p&gt;
+&lt;p&gt;On a disk that ignores letter case, the macOS default, a &lt;code&gt;write&lt;/code&gt; to another spelling of a memory folder&#39;s &lt;code&gt;.anthropic-memory-store&lt;/code&gt; file replaced it and stopped the memory sync. It now returns an error, as does a &lt;code&gt;write&lt;/code&gt; or &lt;code&gt;edit&lt;/code&gt; that spells the path of a memory folder, or of a directory in &lt;code&gt;read_only_roots&lt;/code&gt;, in another way. A memory whose name is another spelling of &lt;code&gt;.anthropic-memory-store&lt;/code&gt; is no longer synced.&lt;/p&gt;
+&lt;p&gt;If the disk fails to look up a memory folder or a directory in &lt;code&gt;read_only_roots&lt;/code&gt;, for example because of its permissions, every &lt;code&gt;write&lt;/code&gt; and &lt;code&gt;edit&lt;/code&gt; now returns an error that names it.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;BetaLocalFilePolicy&lt;/code&gt; now also refuses a &lt;code&gt;download_dir&lt;/code&gt; that differs from a path in an upload root only in characters that HFS+, an older macOS file system, ignores.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;environments:&lt;/strong&gt; report memory files that are not saved after &lt;code&gt;bash&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;After a &lt;code&gt;bash&lt;/code&gt; command, the environment worker uploads the memory files that changed and waits at most 5 seconds for that. The result of the call then ends with a list of the memory files that are not saved, with the reason for each. A file is listed again only if it or its reason changes.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;fallbacks:&lt;/strong&gt; fold compaction_delta into the replayed compaction block&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;pagination:&lt;/strong&gt; auto-paging continues past an empty page while last_id is set&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;tools:&lt;/strong&gt; detect image and PDF files by content in the agent toolset &lt;code&gt;read&lt;/code&gt; tool&lt;/p&gt;
+&lt;p&gt;This applies to a file named &lt;code&gt;.png&lt;/code&gt;, &lt;code&gt;.jpg&lt;/code&gt;, &lt;code&gt;.jpeg&lt;/code&gt;, &lt;code&gt;.gif&lt;/code&gt;, &lt;code&gt;.webp&lt;/code&gt; or &lt;code&gt;.pdf&lt;/code&gt;. If its first bytes are another of those formats, the block gets that format&#39;s media type. If they are none of those formats, &lt;code&gt;read&lt;/code&gt; treats the file as text: it returns valid UTF-8, and gives the model an error for anything else, such as a truncated image, where it used to return a block.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Performance Improvements&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;streaming:&lt;/strong&gt; free a finished stream that has an OpenTelemetry span without waiting for the collector&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Chores&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;deps:&lt;/strong&gt; bump anyio in the dev lockfile&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; clarify that a service account&#39;s roles limit its org:admin token&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; clarify when a user profile can be deleted&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; correct the availability note on the project usage endpoint&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; reword Claude Code managed settings descriptions&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;docs:&lt;/strong&gt; update telemetry destination descriptions&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; add tests for client middleware&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; fix misc type errors&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; let any error be marked as not to retry&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; remove stale TODO comments&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; simplify how the aiohttp client class is defined&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;internal:&lt;/strong&gt; use Debian 13 in the dev container&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;tests:&lt;/strong&gt; simplify a type in the request preparation tests&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;tests:&lt;/strong&gt; use the API examples&#39; values for maps of any values in generated tests&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Documentation&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;api:&lt;/strong&gt; say which user a compliance review item&#39;s actor names&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>anthropic-sdks-releaser[bot]</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/76263028?s=60&amp;v=4"/>
+  </entry>
+  </feed>

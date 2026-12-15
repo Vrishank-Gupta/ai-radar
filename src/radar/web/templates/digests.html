@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Digests · AI Radar{% endblock %}
+{% block content %}
+{% if files %}
+<form class="digest-pick" action="/digests" method="get">
+  <select name="d" onchange="this.form.requestSubmit()" aria-label="Choose digest">
+    {% for f in files %}<option value="{{ f }}" {{ 'selected' if f == current }}>{{ f }}</option>{% endfor %}
+  </select>
+</form>
+<article class="digest">{{ body|safe }}</article>
+{% else %}
+<section class="empty big">
+  <p><strong>No digests yet.</strong></p>
+  <p>Run <code>uv run radar digest</code> to write one.</p>
+</section>
+{% endif %}
+{% endblock %}
