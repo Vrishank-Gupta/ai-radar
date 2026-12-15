@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90   # full-article episodes take ~30 min to voice on the free runner
     env:
       RADAR_DB_PATH: ${{ github.workspace }}/state/radar.db
       RADAR_DIGESTS_DIR: ${{ github.workspace }}/state/digests
