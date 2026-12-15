@@ -123,8 +123,8 @@ def _greeting(local: datetime) -> str:
     return "Good morning" if h < 12 else "Good afternoon" if h < 17 else "Good evening"
 
 
-def lead_words(text: str | None, words: int) -> str:
-    """The opening of a text, cut at the first sentence end after `words` words."""
+def lead_words(text: str | None, words: int | None) -> str:
+    """The text as speech, cut at the first sentence end after `words` words (None = all of it)."""
     out: list[str] = []
     n = 0
     for para in (text or "").split("\n"):
@@ -133,18 +133,18 @@ def lead_words(text: str | None, words: int) -> str:
                 continue
             out.append(sent)
             n += len(sent.split())
-            if n >= words:
+            if words is not None and n >= words:
                 break
-        if n >= words:
+        if words is not None and n >= words:
             break
     body = " ".join(out).strip()
     return body if not body or body.endswith((".", "!", "?")) else body + "."
 
 
-def story_body(conn: sqlite3.Connection | None, c: Cluster, words: int) -> str:
-    """What gets read for a story: the article's opening if we have it, else all the feed text."""
+def story_body(conn: sqlite3.Connection | None, c: Cluster, words: int | None) -> str:
+    """What gets read for a story: the article (in full by default) if we have it, else all the feed text."""
     short = first_sentences(c.excerpt)
-    if not words or conn is None:
+    if words == 0 or conn is None:
         return short
     text = article_text(conn, c.item_id)
     if not text:
@@ -234,7 +234,7 @@ def top_stories(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, 
 
 
 def build_script(conn: sqlite3.Connection, profile: Profile, *, days: float = 1, max_stories: int = 10,
-                 now: datetime | None = None, story_words: int = 0) -> Script:
+                 now: datetime | None = None, story_words: int | None = 0) -> Script:
     d = select(conn, profile, now=now, max_items=60, extra_items=0, days=days)
     local = (now or datetime.now(UTC)).astimezone(ZoneInfo(profile.digest.timezone))
     stories = [c for c in d.clusters if c.category != "research"][:max_stories]

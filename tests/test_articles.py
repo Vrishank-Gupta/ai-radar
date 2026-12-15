@@ -104,3 +104,22 @@ def test_story_reads_the_article_opening():
     short = build_script(conn, prof, story_words=0).transcript
     assert "evaluation matters" in long and "evaluation matters" not in short
     assert 60 <= len(long.split()) - len(short.split()) <= 60 + len(PARA.split()) + 5
+
+
+def test_full_article_stops_at_references_and_skips_code():
+    from radar.articles import _clean
+    paras = [PARA, "import numpy as np; x = np.zeros((3, 3)); print(x[0]) # {}", PARA, "References", "Smith et al. 2025."]
+    out = _clean(paras)
+    assert out == [PARA, PARA]
+
+
+def test_story_words_setting():
+    from radar.config import _story_words
+    assert _story_words("full") is None and _story_words("") is None
+    assert _story_words("800") == 800 and _story_words("0") == 0
+
+
+def test_full_story_reads_everything():
+    text = (PARA * 30).strip()
+    assert lead_words(text, None).count("evaluation matters") == 30
+    assert lead_words(text, 40).count("evaluation matters") < 30

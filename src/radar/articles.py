@@ -21,13 +21,18 @@ from radar.http import Http, HttpError, RateLimiter
 SKIP_HOSTS = ("news.google.com", "arxiv.org", "youtube.com", "youtu.be", "x.com", "twitter.com",
               "github.com", "reddit.com", "openrouter.ai")
 MIN_CHARS = 400          # less than this is a stub, paywall or cookie wall: fall back to the feed text
-MAX_CHARS = 20_000       # we only ever read the opening; don't store whole books
+MAX_CHARS = 120_000      # about 20,000 words (2 hours of audio): enough for any article, not for a book
+EXTRACT_VERSION = 2      # bump to re-read cached pages after changing extraction
 PER_HOST_RATE = 0.5      # requests per second per host
 
 _EN = set("the a an and or of to in on for with is are was were be it this that as by from at not you we they "
           "can will has have more your our their its but if about how what which".split())
 _JUNK = re.compile(r"^(figure|fig\.|image|photo|source|credit|editor[’']s note|author[’']s note|related|read more|"
                    r"subscribe|share this|sign up|advertisement)\b", re.I)
+# Where the article proper ends: everything after is references, bios, comments or links.
+_END = re.compile(r"^(references|footnotes|notes|acknowledg(e)?ments?|about the authors?|related (posts|articles|reading)|"
+                  r"further reading|comments|bibliography|citation|cite this)\b", re.I)
+_CODE = re.compile(r"[{}();=<>\[\]$#]|^\s*(import|from|def|class|return|const|let|var|pip|npm|curl)\b")
 
 
 def looks_english(text: str) -> bool:
@@ -38,6 +43,10 @@ def looks_english(text: str) -> bool:
 def _clean(paras: list[str]) -> list[str]:
     out = []
     for p in paras:
+        if out and _END.match(p) and len(p.split()) < 8:  # a closing section heading: the article is over
+            break
+        if len(_CODE.findall(p)) > max(3, len(p) / 25):    # code blocks don't survive being read aloud
+            continue
         p = re.sub(r"^[-*•·]\s+", "", p)                 # list bullets
         if _JUNK.match(p) or p.count(" · ") >= 2:          # captions, notes, nav strips
             continue
@@ -67,10 +76,16 @@ def extract(html: str, url: str) -> str | None:
     import trafilatura
 
     text = trafilatura.extract(html, url=url, include_comments=False, include_tables=False,
-                               include_links=False, include_images=False, favor_precision=True)
+                               include_links=False, include_images=False)
     if not text:
         return None
-    out = "\n".join(_clean([p.strip() for p in text.split("\n") if p.strip()]))[:MAX_CHARS]
+    kept, size = [], 0
+    for p in _clean([p.strip() for p in text.split("\n") if p.strip()]):
+        if size + len(p) > MAX_CHARS:
+            break
+        kept.append(p)
+        size += len(p) + 1
+    out = "\n".join(kept)
     # The voice is English-only: a page in another language falls back to the feed's text.
     return out if len(out) >= MIN_CHARS and looks_english(out) else None
 
@@ -125,7 +140,8 @@ async def fetch_articles(conn: sqlite3.Connection, targets: list[tuple[int, str]
     robots = _Robots(http, "AI-Radar")
     try:
         for item_id, url in targets:
-            if conn.execute("SELECT 1 FROM articles WHERE item_id=?", (item_id,)).fetchone():
+            if conn.execute("SELECT 1 FROM articles WHERE item_id=? AND version>=?",
+                            (item_id, EXTRACT_VERSION)).fetchone():
                 rep.cached += 1
                 continue
             status, text = "ok", None
@@ -150,8 +166,8 @@ async def fetch_articles(conn: sqlite3.Connection, targets: list[tuple[int, str]
                 except Exception as e:  # noqa: BLE001 (one bad page never blocks the episode)
                     status, text = "error", str(e)[:200]
                     rep.failed += 1
-            conn.execute("INSERT OR REPLACE INTO articles(item_id, url, fetched_at, status, text) VALUES (?,?,?,?,?)",
-                         (item_id, url, now_iso(), status, text))
+            conn.execute("INSERT OR REPLACE INTO articles(item_id, url, fetched_at, status, text, version) "
+                         "VALUES (?,?,?,?,?,?)", (item_id, url, now_iso(), status, text, EXTRACT_VERSION))
             conn.commit()
     finally:
         if own:

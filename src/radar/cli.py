@@ -131,7 +131,7 @@ def cmd_podcast(args: argparse.Namespace) -> int:
     if getattr(args, "short", False):
         settings.story_words = 0
     conn = db.connect(settings.db_path)
-    if settings.story_words:
+    if settings.story_words != 0:
         _prefetch_articles(conn, settings, profile, days=args.days, max_stories=args.stories)
     if args.script_only:
         print(build_script(conn, profile, days=args.days, max_stories=args.stories,
@@ -222,7 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--voice", help="Kokoro voice id, e.g. af_heart, am_michael, bf_emma, bm_george")
     pc.add_argument("--script-only", action="store_true", help="print the script, don't synthesize audio")
     pc.add_argument("--short", action="store_true",
-                    help="headline + 2 sentences per story; don't read articles (RADAR_STORY_WORDS=0 does the same)")
+                    help="headline + 2 sentences per story instead of full articles (RADAR_STORY_WORDS=0 does the same)")
     pc.set_defaults(fn=cmd_podcast)
 
     dl = sub.add_parser("daily", help="fetch + score + podcast (for the scheduler)")

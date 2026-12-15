@@ -117,7 +117,8 @@ CREATE TABLE IF NOT EXISTS articles (
     url         TEXT NOT NULL,
     fetched_at  TEXT NOT NULL,
     status      TEXT NOT NULL,     -- ok | skipped | robots | no_text | error
-    text        TEXT
+    text        TEXT,
+    version     INTEGER NOT NULL DEFAULT 1   -- extraction version; older rows are re-read
 );
 """
 
@@ -138,7 +139,16 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Additive column changes for databases created by an earlier version."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(articles)")}
+    if "version" not in cols:
+        conn.execute("ALTER TABLE articles ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+        conn.commit()
 
 
 def _merge_engagement(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:

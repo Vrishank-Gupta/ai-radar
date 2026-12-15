@@ -95,7 +95,7 @@ class Settings(BaseModel):
     models_dir: Path = Path(".")
     tts_voice: str = "af_heart"
     tts_speed: float = 1.0
-    story_words: int = 260          # words read per story (~1.7 min); 0 = headline + 2 sentences
+    story_words: int | None = None  # None = read each article in full; N = first N words; 0 = headline + 2 sentences
 
     @property
     def user_agent(self) -> str:
@@ -122,6 +122,11 @@ def _default_db_path() -> Path:
     return _local_data_dir() / "radar.db"
 
 
+def _story_words(value: str) -> int | None:
+    value = value.strip().lower()
+    return None if value in ("", "full", "all") else int(value)
+
+
 def load_settings() -> Settings:
     db = os.environ.get("RADAR_DB_PATH")
     digests = os.environ.get("RADAR_DIGESTS_DIR")
@@ -136,5 +141,5 @@ def load_settings() -> Settings:
         models_dir=Path(os.environ.get("RADAR_MODELS_DIR") or _local_data_dir() / "models"),
         tts_voice=os.environ.get("RADAR_VOICE", "af_heart"),
         tts_speed=float(os.environ.get("RADAR_VOICE_SPEED", "1.0")),
-        story_words=int(os.environ.get("RADAR_STORY_WORDS", "260")),
+        story_words=_story_words(os.environ.get("RADAR_STORY_WORDS", "full")),
     )
