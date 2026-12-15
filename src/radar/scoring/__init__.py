@@ -16,7 +16,8 @@ BATCH_SIZE = 20
 STALE_DAYS = 10            # older items are never sent to the LLM
 DEFAULT_MAX_LLM_ITEMS = 300  # hard cap per run (cost guardrail)
 
-GROUP_CATEGORY = {"lab_blog": "product_launch", "newsletter": "opinion", "youtube": "product_launch"}
+GROUP_CATEGORY = {"lab_blog": "product_launch", "newsletter": "opinion", "youtube": "product_launch",
+                  "engineering": "tooling_dev", "news": "product_launch"}
 
 
 @dataclass

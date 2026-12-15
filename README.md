@@ -39,6 +39,7 @@ uv run radar fetch --force       # ignore intervals
 uv run radar fetch --only arxiv  # one source
 uv run radar score               # rules filter, then LLM in batches of 20 (or rules only)
 uv run radar score --dry-run     # show what would be sent to the LLM, with estimated cost
+uv run radar score --rescore 3   # after editing profile.yaml: re-rank the last 3 days too
 uv run radar digest              # writes digests/YYYY-MM-DD.md
 uv run radar digest --dry-run
 uv run radar feedback 123 up     # rate an item; the last 30 ratings feed the scoring prompt
@@ -121,7 +122,7 @@ One-time setup:
 4. Open **Actions → AI Radar daily → Run workflow** to make the first episode now.
 5. In AntennaPod, subscribe to `https://<user>.github.io/<repo>/podcast/stories.xml`.
 
-Between runs, the database and the last 7 days of audio are kept in the Actions cache. If that cache is ever dropped (after 7 days without a run), the radar simply starts fresh. The cloud site is read-only: starring, ratings and Refresh still work in the local app (`radar serve`). To change what the radar watches, edit `config/profile.yaml` and push.
+Between runs, the database and the last 7 days of audio are kept in the Actions cache. If that cache is ever dropped (after 7 days without a run), the radar simply starts fresh. The cloud site is read-only: starring, ratings and Refresh still work in the local app (`radar serve`). To change what the radar watches, edit `config/profile.yaml` and push. Then, to re-rank today's stories straight away, use **Actions → AI Radar daily → Run workflow** with *rescore_days* set to 3.
 
 Build the same site locally with `uv run radar publish --base-url https://<user>.github.io/<repo>`. It's written to `site/`.
 

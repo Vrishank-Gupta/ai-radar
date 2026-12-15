@@ -44,6 +44,11 @@ def cmd_score(args: argparse.Namespace) -> int:
 
     settings, profile = load_settings(), load_profile()
     conn = db.connect(settings.db_path)
+    if getattr(args, "rescore", 0) and not args.dry_run:
+        n = conn.execute("UPDATE items SET score_status='pending' WHERE fetched_at >= "
+                         "strftime('%Y-%m-%dT%H:%M:%S', 'now', ?)", (f"-{args.rescore} days",)).rowcount
+        conn.commit()
+        print(f"rescoring {n} items from the last {args.rescore} days")
     if not args.dry_run:
         merged = assign_clusters(conn)
         print(f"clustering: {merged} items merged into existing clusters")
@@ -179,6 +184,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true", help="show what would be sent to the LLM; write nothing")
     s.add_argument("--no-llm", action="store_true", help="rules-only scoring (free)")
     s.add_argument("--max-llm", type=int, default=300, help="cap on items sent to the LLM this run")
+    s.add_argument("--rescore", type=int, default=0, metavar="DAYS",
+                   help="re-score items fetched in the last DAYS days (after editing profile.yaml)")
     s.set_defaults(fn=cmd_score)
 
     d = sub.add_parser("digest", help="write digests/YYYY-MM-DD.md")

@@ -24,6 +24,10 @@ SOURCE_NAMES = {
     "product_compass": "The Product Compass", "github_releases": "GitHub releases",
     "yt_openai": "OpenAI's YouTube channel", "yt_anthropic": "Anthropic's YouTube channel",
     "yt_google_deepmind": "Google DeepMind's YouTube channel",
+    "interconnects": "Interconnects", "ahead_of_ai": "Ahead of AI", "lilian_weng": "Lilian Weng's blog",
+    "eugene_yan": "Eugene Yan", "hamel_husain": "Hamel Husain", "pragmatic_engineer": "The Pragmatic Engineer",
+    "bens_bites": "Ben's Bites", "langchain_blog": "the LangChain blog", "google_dev_blog": "the Google Developers blog",
+    "intercom_blog": "the Intercom blog", "the_decoder": "The Decoder", "techcrunch_ai": "TechCrunch",
 }
 
 ORDINALS = ["First", "Next", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth",

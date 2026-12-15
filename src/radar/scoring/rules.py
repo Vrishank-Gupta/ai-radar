@@ -14,6 +14,7 @@ ALWAYS_REVIEW_TYPES = {"hn_top"}
 ALWAYS_REVIEW_GROUPS = {"lab_blog"}
 
 PASS_THRESHOLD = 20
+LOW_HN_POINTS = 10
 
 
 @dataclass
@@ -54,12 +55,14 @@ def rule_score(
 
     score = 0.0
     category: str | None = None
+    group = (source_cfg.params.get("group") if source_cfg else None)
 
     if comp := _hits(profile.competitors, hay):
         score += 35
         reasons.append(f"competitor: {', '.join(comp)}")
         category = "competitor"
-    if watch := _hits(profile.companies_to_watch, hay):
+    # A lab blog names its own company in nearly every post: that is not a signal.
+    if group != "lab_blog" and (watch := _hits(profile.companies_to_watch, hay)):
         score += min(15 * len(watch), 25)
         reasons.append(f"company: {', '.join(watch)}")
     if high := _hits(profile.keywords.high, hay):
@@ -91,8 +94,12 @@ def rule_score(
         score += min(10 * (n_sources - 1), 30)
         reasons.append(f"covered by {n_sources} sources")
 
-    group = (source_cfg.params.get("group") if source_cfg else None)
-    always = bool(source_cfg and (source_cfg.type in ALWAYS_REVIEW_TYPES or group in ALWAYS_REVIEW_GROUPS))
+    # HN keyword search returns every fresh post; one nobody upvoted is usually noise.
+    if source_cfg and source_cfg.type == "hn_algolia" and points < LOW_HN_POINTS and n_sources == 1:
+        score *= 0.5
+        reasons.append(f"only {points} HN pts")
+
+    always =bool(source_cfg and (source_cfg.type in ALWAYS_REVIEW_TYPES or group in ALWAYS_REVIEW_GROUPS))
     if group == "lab_blog":
         score += 15
     if "release" in tags:

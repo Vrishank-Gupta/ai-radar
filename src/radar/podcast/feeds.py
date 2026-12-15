@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
@@ -13,6 +14,12 @@ from xml.sax.saxutils import escape
 STORIES_DAYS = 7     # a missed day still reaches the phone; played stories never come back
 EPISODES_MAX = 30
 _Q = {'"': "&quot;"}
+
+
+def _tag(title: str) -> str:
+    """Short content hash: if a day's episode is regenerated, changed stories get new guids,
+    so podcast apps don't keep playing the stale audio they already downloaded."""
+    return hashlib.sha1(title.encode("utf-8")).hexdigest()[:6]
 
 
 def _mmss(seconds: float) -> str:
@@ -57,7 +64,7 @@ def stories_xml(episodes: list[dict], base: str, home: str | None = None) -> str
             link = f"<link>{escape(c['url'])}</link>" if c.get("url") else ""
             items.append(f"""<item>
   <title>{escape(c['title'])}</title>
-  <guid isPermaLink="false">ai-radar-{e['date']}-{c['n']:02d}</guid>
+  <guid isPermaLink="false">ai-radar-{e['date']}-{c['n']:02d}-{_tag(c['title'])}</guid>
   <pubDate>{format_datetime(pub)}</pubDate>
   <enclosure url="{escape(base)}/audio/{c['file']}" length="{c['bytes']}" type="audio/mpeg"/>
   <itunes:duration>{int(c['duration_s'])}</itunes:duration>

@@ -148,6 +148,24 @@ def test_rules():
     assert front.passes  # HN front page always goes to the LLM
 
 
+def test_lab_blog_gets_no_bonus_for_naming_its_own_company():
+    p = profile(companies_to_watch=["OpenAI"])
+    lab = SourceConfig(id="openai_news", type="rss", params={"group": "lab_blog"})
+    news = SourceConfig(id="n", type="rss")
+    kw = dict(title="OpenAI holiday activities", text="", engagement={}, tags=[], n_sources=1, profile=p)
+    assert not any(r.startswith("company") for r in rule_score(source_cfg=lab, **kw).reasons)
+    assert any(r.startswith("company") for r in rule_score(source_cfg=news, **kw).reasons)
+
+
+def test_unupvoted_hn_search_hits_are_halved():
+    p = profile(keywords={"high": ["AI agents"]})
+    cfg = SourceConfig(id="hn_algolia", type="hn_algolia")
+    kw = dict(title="Thoughts on AI agents?", text="", tags=[], source_cfg=cfg, profile=p)
+    quiet = rule_score(engagement={"points": 2}, n_sources=1, **kw)
+    liked = rule_score(engagement={"points": 50}, n_sources=1, **kw)
+    assert quiet.score * 2 <= liked.score and any("HN pts" in r for r in quiet.reasons)
+
+
 def test_acronym_matching_is_case_sensitive():
     p = profile(keywords={"medium": ["RAG"]})
     cfg = SourceConfig(id="x", type="rss")

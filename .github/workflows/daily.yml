@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: "30 0 * * *"      # 00:30 UTC = 06:00 IST. GitHub may start scheduled runs a few minutes late.
   workflow_dispatch:           # "Run workflow" button for an on-demand episode
+    inputs:
+      rescore_days:
+        description: "Re-score items from the last N days first (use after editing profile.yaml). 0 = no."
+        default: "0"
 
 permissions:
   contents: read
@@ -51,6 +55,10 @@ jobs:
 
       - name: Install
         run: uv sync --frozen
+
+      - name: Re-score recent items (manual runs only)
+        if: ${{ github.event.inputs.rescore_days != '' && github.event.inputs.rescore_days != '0' }}
+        run: uv run radar score --rescore "${{ github.event.inputs.rescore_days }}"
 
       - name: Fetch, score, make today's episode
         run: uv run radar daily

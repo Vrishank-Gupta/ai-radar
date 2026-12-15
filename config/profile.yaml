@@ -1,18 +1,56 @@
 # Your relevance profile. This matters more than anything else in the app.
-# Replace every <placeholder>. Placeholders (anything in <angle brackets>) are ignored by the code.
+# Matching is case-insensitive and whole-word ("agent" does not match "agents"), so list the forms you care about.
+# Every keyword is also a Hacker News search; every company is also a Google News search.
 
-role: "Product manager"
-product_area: "<e.g. B2B SaaS for customer support; AI copilots>"
-users: "<who my users are>"
-competitors: ["<Company A>", "<Company B>", "<Company C>"]
-companies_to_watch: ["OpenAI", "Anthropic", "Google", "Meta", "Microsoft"]
-tech_stack: ["<e.g. Python>", "<LangGraph>", "<Postgres>", "<model providers we use>"]
-github_repos_to_watch: []          # e.g. ["langchain-ai/langgraph", "openai/openai-python"]
+role: "AI product manager (former software developer)"
+product_area: "LLM-powered products: AI customer-support assistants (RAG, agents, guardrails), GenAI features"
+users: "Consumers getting help through an AI chat assistant, and the support team behind it"
+# No device / IoT competitors on purpose: the radar is about AI, not hardware.
+competitors: []
+companies_to_watch: [OpenAI, Anthropic, Google, Meta, Microsoft, Mistral, DeepSeek, Qwen, xAI, Hugging Face, Intercom, Decagon]
+tech_stack: [FastAPI, pgvector, Postgres, Supabase, Redis, "OpenAI API", "gpt-4o-mini", "text-embedding-3-small", LangGraph, LangChain]
+github_repos_to_watch:
+  - openai/openai-agents-python
+  - anthropics/claude-agent-sdk-python
+  - modelcontextprotocol/python-sdk
+  - google/adk-python
+  - pgvector/pgvector
 keywords:
-  high: []                         # terms that are always relevant, e.g. ["customer support", "copilot"]
-  medium: ["agents", "evals", "RAG", "MCP", "pricing", "context window"]
-  exclude: []                      # topics you never want, e.g. ["crypto", "NFT"]
+  high:
+    - AI agents
+    - agentic
+    - LLM
+    - LLMs
+    - RAG
+    - MCP
+    - evals
+    - multi-agent
+    - context engineering
+    - customer support
+    - AI customer service
+  medium:
+    - agents
+    - tool use
+    - function calling
+    - reasoning model
+    - open-weight
+    - mixture of experts
+    - MoE
+    - state space model
+    - embeddings
+    - vector database
+    - fine-tuning
+    - inference
+    - prompt caching
+    - structured outputs
+    - context window
+    - guardrails
+    - hallucination
+    - voice agent
+    - benchmark
+    - pricing
+  exclude: [crypto, NFT, blockchain, web3, smart home, IoT]
 digest:
-  cadence: weekly                  # daily | weekly
+  cadence: weekly
   max_items: 15
   timezone: Asia/Kolkata

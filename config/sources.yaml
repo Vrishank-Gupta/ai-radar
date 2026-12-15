@@ -36,7 +36,7 @@ sources:
     min_interval_min: 360
     rate_per_sec: 0.33             # arXiv: 1 request every 3 seconds
     params:
-      categories: [cs.CL, cs.AI, cs.LG]
+      categories: [cs.CL, cs.AI, cs.LG, cs.IR, cs.MA]   # IR = retrieval/RAG, MA = multi-agent
       max_results: 100
 
   - id: hf_daily_papers
@@ -65,7 +65,7 @@ sources:
     rate_per_sec: 0.5
     params:
       use_profile_companies: true  # one query per competitor / company_to_watch
-      extra_queries: []
+      extra_queries: ["AI agents", "AI customer support", "LLM launch"]
       hl: en-IN
       gl: IN
       ceid: "IN:en"
@@ -91,6 +91,24 @@ sources:
   - { id: import_ai,        type: rss, weight: 0.8, min_interval_min: 360, params: { url: "https://importai.substack.com/feed", group: newsletter } }
   - { id: lennys,           type: rss, weight: 0.7, min_interval_min: 360, params: { url: "https://www.lennysnewsletter.com/feed", group: newsletter } }
   - { id: product_compass,  type: rss, weight: 0.7, min_interval_min: 360, params: { url: "https://www.productcompass.pm/feed", group: newsletter } }
+  # LLM architecture, agents, RAG and evals: practitioners (added 2026-12-15, all smoke-tested)
+  - { id: interconnects,    type: rss, weight: 1.0, min_interval_min: 360, params: { url: "https://www.interconnects.ai/feed", group: newsletter } }
+  - { id: ahead_of_ai,      type: rss, weight: 1.0, min_interval_min: 360, params: { url: "https://magazine.sebastianraschka.com/feed", group: newsletter } }
+  - { id: lilian_weng,      type: rss, weight: 1.0, min_interval_min: 720, params: { url: "https://lilianweng.github.io/index.xml", group: newsletter, max_age_days: 200 } }   # posts every few months
+  - { id: eugene_yan,       type: rss, weight: 0.9, min_interval_min: 720, params: { url: "https://eugeneyan.com/rss/", group: newsletter } }
+  - { id: hamel_husain,     type: rss, weight: 0.9, min_interval_min: 720, params: { url: "https://hamel.dev/index.xml", group: newsletter, max_age_days: 90 } }
+  - { id: pragmatic_engineer, type: rss, weight: 0.6, min_interval_min: 360, params: { url: "https://newsletter.pragmaticengineer.com/feed", group: newsletter } }
+  - { id: bens_bites,       type: rss, weight: 0.7, min_interval_min: 360, params: { url: "https://www.bensbites.com/feed", group: newsletter } }
+  # Agent frameworks and AI customer support
+  - { id: langchain_blog,   type: rss, weight: 1.0, min_interval_min: 360, params: { url: "https://www.langchain.com/blog/rss.xml", group: engineering } }
+  - { id: google_dev_blog,  type: rss, weight: 1.0, min_interval_min: 360, params: { url: "https://developers.googleblog.com/feeds/posts/default", group: engineering } }
+  - { id: intercom_blog,    type: rss, weight: 0.8, min_interval_min: 720, params: { url: "https://www.intercom.com/blog/feed/", group: engineering } }
+  # Daily AI news
+  - { id: the_decoder,      type: rss, weight: 0.9, min_interval_min: 180, params: { url: "https://the-decoder.com/feed/", group: news } }
+  - { id: techcrunch_ai,    type: rss, weight: 0.8, min_interval_min: 180, params: { url: "https://techcrunch.com/category/artificial-intelligence/feed/", group: news } }
+  # Tried and not added (2026-12-15): LlamaIndex, The Batch, Mistral, OpenAI Cookbook, Sierra, Decagon (no feed / 404);
+  # Chip Huyen (no posts in ~2 years); VentureBeat (429s automated clients); new YouTube channels (YouTube feeds 503 at test time).
+
   # smol.ai feed is valid but stale since 2026-09-09; AINews now publishes via Latent Space (above).
   - { id: smol_ai_news,     type: rss, enabled: false, weight: 0.8, min_interval_min: 360, params: { url: "https://news.smol.ai/rss.xml", group: newsletter } }
 
