@@ -65,6 +65,18 @@
   <small class="note">Full episode as one file: <code id="feed-url">{{ feed_url }}</code></small>
 </section>
 
+<details class="howto voices">
+  <summary>Choose the voice</summary>
+  <p>Same sentences, five voices, all at a calm ~140 words a minute. To switch: GitHub repo → <em>Settings → Secrets and variables → Actions → Variables</em> → <code>RADAR_VOICE</code> = the voice id. It applies from the next morning's episode.</p>
+  <ul>
+    <li><strong>af_heart</strong> · American, female, warm (current default)<audio controls preload="none" src="static/voices/af_heart.mp3"></audio></li>
+    <li><strong>af_bella</strong> · American, female, bright<audio controls preload="none" src="static/voices/af_bella.mp3"></audio></li>
+    <li><strong>bf_emma</strong> · British, female<audio controls preload="none" src="static/voices/bf_emma.mp3"></audio></li>
+    <li><strong>am_michael</strong> · American, male, low<audio controls preload="none" src="static/voices/am_michael.mp3"></audio></li>
+    <li><strong>bm_george</strong> · British, male<audio controls preload="none" src="static/voices/bm_george.mp3"></audio></li>
+  </ul>
+</details>
+
 {% if current %}
 <section class="chapters">
   <h2>In this episode</h2>

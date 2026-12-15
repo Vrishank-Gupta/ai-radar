@@ -44,15 +44,20 @@ def ensure_models(models_dir: Path, user_agent: str, log: Callable[[str], None] 
     return paths[0], paths[1]
 
 
+# Speed per voice so every voice lands near 140-145 words a minute: calm and easy to follow on the road.
+VOICE_SPEED = {"af_heart": 0.85, "af_bella": 0.87, "bf_emma": 0.85, "am_michael": 0.94, "am_fenrir": 0.94,
+               "bm_george": 0.96, "bm_fable": 0.94}
+
+
 class Speaker:
     """Thin wrapper so the episode builder can be tested with a fake speaker."""
 
-    def __init__(self, model: Path, voices: Path, voice: str = "af_heart", speed: float = 1.0) -> None:
+    def __init__(self, model: Path, voices: Path, voice: str = "af_heart", speed: float | None = None) -> None:
         from kokoro_onnx import Kokoro
 
         self.kokoro = Kokoro(str(model), str(voices))
         self.voice = voice
-        self.speed = speed
+        self.speed = speed or VOICE_SPEED.get(voice, 0.9)
         self.sample_rate = 24000
 
     def say(self, text: str) -> np.ndarray:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -14,7 +15,11 @@ import numpy as np
 from radar.config import Profile, Settings
 from radar.podcast.script import Script, build_script
 
-PAUSE_AFTER = {"intro": 0.9, "heading": 0.7, "story": 0.9, "event": 0.6, "paper": 0.8, "quick": 0.45, "outro": 0.5}
+PAUSE_AFTER = {"intro": 1.0, "heading": 0.8, "story": 1.6, "event": 0.7, "paper": 1.2, "quick": 0.6, "outro": 0.5}
+SENTENCE_GAP = 0.32      # a breath between sentences
+PARAGRAPH_GAP = 0.75     # a beat between paragraphs
+TARGET_RMS = 0.1         # about -20 dBFS: every sentence lands at the same loudness
+_SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“‘(])")
 
 
 class SpeakerLike(Protocol):
@@ -75,6 +80,59 @@ def _chapter_title(seg, in_events: bool) -> str | None:  # noqa: ANN001
     return None  # other headings attach to the next chapter; outro attaches to the last
 
 
+def _trim(audio: np.ndarray, sr: int, keep_s: float = 0.04, floor: float = 0.004) -> np.ndarray:
+    """Cut the model's own leading/trailing silence so our gaps set the rhythm."""
+    idx = np.flatnonzero(np.abs(audio) > floor)
+    if not len(idx):
+        return audio[:0]
+    keep = int(sr * keep_s)
+    return audio[max(0, idx[0] - keep): idx[-1] + keep]
+
+
+def _level(audio: np.ndarray, sr: int) -> np.ndarray:
+    """Even loudness: bring each sentence to the same RMS (within limits), with short fades
+    so joins never click. Road noise masks quiet passages; this keeps every word audible."""
+    if not len(audio):
+        return audio
+    rms = float(np.sqrt(np.mean(audio.astype(np.float64) ** 2))) or 1.0
+    out = audio * float(np.clip(TARGET_RMS / rms, 0.5, 2.5))
+    fade = min(int(sr * 0.008), len(out) // 2)
+    if fade:
+        ramp = np.linspace(0.0, 1.0, fade, dtype=np.float32)
+        out[:fade] *= ramp
+        out[-fade:] *= ramp[::-1]
+    return out.astype(np.float32)
+
+
+def _limit(audio: np.ndarray, ceiling: float = 0.89) -> np.ndarray:
+    """Gentle peak limiter: below the knee nothing changes; above it, peaks are rounded off."""
+    knee = ceiling * 0.8
+    a = np.abs(audio)
+    over = a > knee
+    out = audio.copy()
+    out[over] = np.sign(audio[over]) * (knee + (ceiling - knee) * np.tanh((a[over] - knee) / (ceiling - knee)))
+    return out.astype(np.float32)
+
+
+def speak(text: str, speaker: SpeakerLike) -> np.ndarray:
+    """One segment: sentence by sentence (clearer prosody than one long block), with a breath
+    between sentences and a longer beat between paragraphs."""
+    out: list[np.ndarray] = []
+    sr = speaker.sample_rate
+    for p, para in enumerate(x for x in text.split("\n") if x.strip()):
+        if p:
+            out.append(np.zeros(int(sr * (PARAGRAPH_GAP - SENTENCE_GAP)), dtype=np.float32))
+        for sent in _SENTENCES.split(para.strip()):
+            if not sent.strip():
+                continue
+            audio = speaker.say(sent)
+            sr = speaker.sample_rate
+            out += [_level(_trim(audio, sr), sr), np.zeros(int(sr * SENTENCE_GAP), dtype=np.float32)]
+    if out:
+        out.pop()   # the segment's own pause follows
+    return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
+
+
 def synthesize(script: Script, speaker: SpeakerLike, log: Callable[[str], None] = print) -> tuple[np.ndarray, int, list[dict]]:
     chunks: list[np.ndarray] = []
     chapters: list[dict] = []
@@ -84,7 +142,7 @@ def synthesize(script: Script, speaker: SpeakerLike, log: Callable[[str], None] 
     in_events = False
     n = len(script.segments)
     for i, seg in enumerate(script.segments, 1):
-        audio = speaker.say(seg.text)
+        audio = speak(seg.text, speaker)
         sr = speaker.sample_rate
         title = _chapter_title(seg, in_events)
         in_events = seg.kind == "event"
@@ -98,10 +156,9 @@ def synthesize(script: Script, speaker: SpeakerLike, log: Callable[[str], None] 
         pause = np.zeros(int(sr * PAUSE_AFTER.get(seg.kind, 0.5)), dtype=np.float32)
         chunks += [audio, pause]
         samples += len(audio) + len(pause)
-        log(f"  [{i}/{n}] {seg.kind:<7} {samples / sr:6.1f}s  {seg.text[:70]}")
+        log(f"  [{i}/{n}] {seg.kind:<7} {samples / sr:6.1f}s  {seg.text[:70].replace(chr(10), " ")}")
     full = np.concatenate(chunks) if chunks else np.zeros(1, dtype=np.float32)
-    peak = float(np.max(np.abs(full))) or 1.0
-    full = (full / peak * 0.9).astype(np.float32)  # normalize loudness for car speakers
+    full = _limit(full)   # sentences are already level; just round off any stray peaks
     for i, ch in enumerate(chapters):
         ch["end_sample"] = chapters[i + 1]["start_sample"] if i + 1 < len(chapters) else len(full)
         ch["start_s"] = round(ch["start_sample"] / sr, 2)

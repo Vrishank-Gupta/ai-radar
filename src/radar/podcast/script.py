@@ -124,10 +124,12 @@ def _greeting(local: datetime) -> str:
 
 
 def lead_words(text: str | None, words: int | None) -> str:
-    """The text as speech, cut at the first sentence end after `words` words (None = all of it)."""
-    out: list[str] = []
+    """The text as speech, cut at the first sentence end after `words` words (None = all of it).
+    Paragraph breaks are kept (as newlines): the voice pauses longer there."""
+    paras: list[str] = []
     n = 0
     for para in (text or "").split("\n"):
+        out: list[str] = []
         for sent in _SENT.split(speakable(para)):
             if not sent or sent.count(" · ") >= 2:   # nav strips like 'Upgrading · What's new · Install'
                 continue
@@ -135,9 +137,11 @@ def lead_words(text: str | None, words: int | None) -> str:
             n += len(sent.split())
             if words is not None and n >= words:
                 break
+        if out:
+            paras.append(" ".join(out))
         if words is not None and n >= words:
             break
-    body = " ".join(out).strip()
+    body = "\n".join(paras).strip()
     return body if not body or body.endswith((".", "!", "?")) else body + "."
 
 
@@ -197,7 +201,7 @@ def _story(i: int, c: Cluster, body: str = "") -> Segment:
         parts.append(f"Why it matters to you: {end_with_period(speakable(c.reason))}")
     if len(srcs) > 1:
         parts.append(f"This was covered by {len(srcs)} sources.")
-    return Segment("story", " ".join(parts), title=c.title, url=c.url, item_id=c.item_id)
+    return Segment("story", "\n".join(parts), title=c.title, url=c.url, item_id=c.item_id)
 
 
 def _price_phrase(per_m: float | None) -> str:
