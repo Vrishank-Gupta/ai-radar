@@ -130,3 +130,17 @@ def test_fair_cap_trims_only_outliers():
     assert fair_cap([1000, 2000, 3000], 10_000) is None             # fits: everything read in full
     cap = fair_cap([1000, 2000, 20_000], 10_000)
     assert 1000 + 2000 + cap <= 10_000 and cap > 2000               # only the 20k-word outlier is cut
+
+
+def test_episode_freeze(tmp_path, monkeypatch):
+    from datetime import UTC, datetime
+    from zoneinfo import ZoneInfo
+
+    from radar import cli
+    monkeypatch.setenv("RADAR_DIGESTS_DIR", str(tmp_path))
+    today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    assert not cli._episode_frozen("00:00")                       # no episode yet: build it
+    (tmp_path / "audio").mkdir()
+    (tmp_path / "audio" / f"{today}.json").write_text("{}")
+    assert cli._episode_frozen("00:00")                           # exists and past the freeze time: keep it
+    assert not cli._episode_frozen("23:59") or datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%H:%M") >= "23:59"

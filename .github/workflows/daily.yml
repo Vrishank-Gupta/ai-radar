@@ -3,8 +3,14 @@
 name: AI Radar daily
 
 on:
+  # GitHub's free scheduler can start runs hours late (seen: 6-11 h). So: four overnight slots at
+  # off-peak minutes; whichever finishes first makes the episode, later ones refresh it with newer
+  # news, and after 07:30 IST nothing replaces it (tracks never change mid-drive).
   schedule:
-    - cron: "30 0 * * *"      # 00:30 UTC = 06:00 IST. GitHub may start scheduled runs a few minutes late.
+    - cron: "17 19 * * *"     # 00:47 IST
+    - cron: "17 21 * * *"     # 02:47 IST
+    - cron: "17 23 * * *"     # 04:47 IST
+    - cron: "47 0 * * *"      # 06:17 IST
   workflow_dispatch:           # "Run workflow" button for an on-demand episode
     inputs:
       rescore_days:
@@ -61,7 +67,8 @@ jobs:
         run: uv run radar score --rescore "${{ github.event.inputs.rescore_days }}"
 
       - name: Fetch, score, make today's episode
-        run: uv run radar daily
+        # Scheduled runs leave a finished episode alone after 07:30 IST; the Run workflow button always rebuilds.
+        run: uv run radar daily ${{ github.event_name == 'schedule' && '--freeze-after 07:30' || '' }}
 
       - name: Weekly digest (Mondays)
         run: |

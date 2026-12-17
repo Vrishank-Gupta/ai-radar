@@ -96,7 +96,7 @@ class Settings(BaseModel):
     tts_voice: str = "af_heart"
     tts_speed: float | None = None  # None = the voice's own calm pace (~140 wpm, see podcast/tts.py VOICE_SPEED)
     story_words: int | None = None  # None = read each article in full; N = first N words; 0 = headline + 2 sentences
-    episode_words: int = 18_000     # whole-episode cap (~2 h audio, ~50 min to voice in the cloud): only outliers get trimmed
+    episode_words: int = 15_000     # whole-episode cap (~1 h 50 min audio, ~45 min to voice in the cloud): only outliers get trimmed
 
     @property
     def user_agent(self) -> str:
@@ -143,5 +143,5 @@ def load_settings() -> Settings:
         tts_voice=os.environ.get("RADAR_VOICE", "af_heart"),
         tts_speed=(float(os.environ["RADAR_VOICE_SPEED"]) if os.environ.get("RADAR_VOICE_SPEED") else None),
         story_words=_story_words(os.environ.get("RADAR_STORY_WORDS", "full")),
-        episode_words=int(os.environ.get("RADAR_EPISODE_MAX_WORDS", "18000")),
+        episode_words=int(os.environ.get("RADAR_EPISODE_MAX_WORDS", "15000")),
     )

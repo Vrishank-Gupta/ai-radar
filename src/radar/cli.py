@@ -141,10 +141,30 @@ def cmd_podcast(args: argparse.Namespace) -> int:
     return 0
 
 
+def _episode_frozen(freeze_after: str) -> bool:
+    """True when today's episode exists and it's past `freeze_after` (HH:MM, local): the listener may
+    already be playing it, so a late scheduled run must not swap the tracks underneath them."""
+    from datetime import UTC, datetime, time
+    from zoneinfo import ZoneInfo
+
+    from radar.podcast import audio_dir
+
+    settings, profile = load_settings(), load_profile()
+    now = datetime.now(UTC).astimezone(ZoneInfo(profile.digest.timezone))
+    hh, mm = (int(x) for x in freeze_after.split(":"))
+    exists = (audio_dir(settings) / f"{now.date().isoformat()}.json").exists()
+    if exists and now.time() >= time(hh, mm):
+        print(f"today's episode already exists and it's past {freeze_after}: keeping it unchanged")
+        return True
+    return False
+
+
 def cmd_daily(args: argparse.Namespace) -> int:
     """The one-liner for the scheduler: fetch, score, then make today's episode."""
     cmd_fetch(argparse.Namespace(force=False, only=None))
     cmd_score(argparse.Namespace(dry_run=False, no_llm=False, max_llm=300))
+    if args.freeze_after and _episode_frozen(args.freeze_after):
+        return 0
     return cmd_podcast(argparse.Namespace(days=args.days, stories=10, voice=None, script_only=False, short=False))
 
 
@@ -227,6 +247,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     dl = sub.add_parser("daily", help="fetch + score + podcast (for the scheduler)")
     dl.add_argument("--days", type=float, default=1)
+    dl.add_argument("--freeze-after", metavar="HH:MM",
+                    help="if today's episode exists and it's past this local time, don't rebuild it")
     dl.set_defaults(fn=cmd_daily)
 
     pb = sub.add_parser("publish", help="build the static site for free hosting (GitHub Pages)")
